@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Retro Zone Store</title>
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<meta name="description" content="Cámaras digitales, consolas y accesorios de los 2000, revisados uno por uno. Envíos a toda Colombia desde Medellín.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://retrozonestoree.com/">
+<meta property="og:title" content="Retro Zone Store">
+<meta property="og:description" content="Cámaras digitales, consolas y accesorios de los 2000. Envíos a toda Colombia.">
+<meta property="og:image" content="https://retrozonestoree.com/thumb.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#2A1155">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Oswald:wght@500;600&display=swap">
+<style>
+[hidden]{display:none!important}
+/* VOICE: tienda de ropa de autor; callada, segura, mucho aire.
+   IDEA: un lookbook de estudio; la cámara es la prenda y la ficha es la etiqueta colgante.
+   PICTURE: rejilla de productos a sangre, fondo gris papel, nombre y precio debajo, nada de recuadros.
+   COLOUR and TYPE: blanco, negro y un gris papel; una sola familia (Inter Tight) en cuatro tamaños.
+   LAYOUT: todo centrado como boutique: logo y menú al centro, títulos centrados, rejilla 2/3/4 columnas, cajón de detalle a la derecha. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#FFFFFF,#120E1C);--ink:light-dark(#2A1155,#EEE9F7);--muted:light-dark(#5E577A,#A69FBA);
+  --line:light-dark(#E7E2F2,#2E2645);--paper:light-dark(#F2EEFA,#1E1830);--bar:light-dark(#2A1155,#2A1155);--on-bar:light-dark(#FFFFFF,#FFFFFF)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Inter Tight",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom,0px)}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.in{max-width:1400px;margin:0 auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+.cap{font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:500}
+.mut{color:var(--muted)}
+
+.promo{background:var(--bar);color:var(--on-bar);text-align:center;padding:9px 16px;padding-top:calc(9px + env(safe-area-inset-top,0px))}
+header{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+.hd{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:64px;gap:12px}
+.side-l{justify-self:start;padding:8px 0}.side-r{justify-self:end;padding:8px 0}
+.logo{display:grid;justify-items:center;line-height:1;white-space:nowrap;color:var(--ink)}
+.logo .lw{font-family:Oswald,"Inter Tight",sans-serif;font-weight:600;font-size:27px;letter-spacing:.02em}
+.logo .ls{font-size:9px;letter-spacing:.45em;font-weight:500;margin-top:4px;padding-left:.45em}
+.navc{display:flex;justify-content:center;gap:30px;padding-bottom:12px;overflow-x:auto;scrollbar-width:none}
+.navc::-webkit-scrollbar{display:none}
+.navc a{flex:none;white-space:nowrap;padding:6px 0;color:var(--muted)}
+.navc a:hover,.side-l:hover,.side-r:hover,.flt button:hover{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
+@media(max-width:600px){.hide{visibility:hidden}.hd{height:56px}.logo .lw{font-size:22px}.logo .ls{font-size:8px}.navc{justify-content:flex-start;gap:22px}}
+.hero{padding-block:clamp(44px,7vw,96px) clamp(36px,5vw,64px);display:grid;justify-items:center;text-align:center;gap:18px}
+.hero h1{margin:0;font-weight:500;font-size:clamp(30px,4.4vw,56px);line-height:1.06;letter-spacing:-.025em;max-width:17ch;text-wrap:balance}
+.hero p{margin:0;max-width:42ch;color:var(--muted);font-size:16px}
+.hero .hcta{justify-content:center;margin-top:6px}
+.hero .hcta .btn{min-width:170px}
+.herow .hero h1{font-family:Oswald,"Inter Tight",sans-serif;font-weight:600;text-transform:uppercase;letter-spacing:.005em;font-size:clamp(44px,7.5vw,92px);line-height:.95;max-width:14ch}
+.herow .hero p{text-transform:uppercase;letter-spacing:.06em;font-size:14px;line-height:1.7;max-width:52ch}
+.herow #count{color:var(--muted)}
+.sec h2,.cols h3{text-transform:uppercase}
+body .sec h2{font-family:Oswald,"Inter Tight",sans-serif;font-weight:600;letter-spacing:.005em;font-size:clamp(30px,4.4vw,50px)}
+.meta .nm{text-transform:uppercase;letter-spacing:.03em}
+body .flt button{text-transform:uppercase;letter-spacing:.08em;font-size:12px;font-weight:500}
+.perks{list-style:none;margin:clamp(10px,2vw,22px) 0 0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:8px 0;color:var(--muted)}
+.perks li{padding:0 14px;position:relative}
+.perks li+li::before{content:"";position:absolute;left:-2px;top:50%;width:4px;height:4px;border-radius:50%;background:currentColor;transform:translateY(-50%)}
+.track{display:flex;gap:10px;max-width:520px;margin:0 auto;flex-wrap:wrap;justify-content:center}
+.track input{flex:1 1 220px;min-height:50px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);font:inherit;font-size:16px;padding:0 16px;letter-spacing:.04em}
+.track .btn{flex:0 0 auto}
+.tsteps{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 26px;margin:22px auto 0;color:var(--muted);font-size:14px;max-width:720px}
+.tsteps b{color:var(--ink);font-weight:600;margin-right:6px}
+.strip{display:flex;justify-content:center;gap:clamp(10px,2vw,22px);margin-top:clamp(18px,3vw,34px);width:100%;max-width:900px}
+.strip span{position:relative;flex:0 1 160px;aspect-ratio:1/1;max-width:100%;background:var(--paper);display:grid;place-items:center;overflow:hidden}
+.strip span:nth-child(2){flex-basis:200px;transform:translateY(-14px)}
+.strip span img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.strip svg{width:52%;color:var(--ink);opacity:.75}
+@media(max-width:1000px){.strip span:nth-child(n+4){display:none}}
+.aviso{margin:0;max-width:46ch;border:1px solid var(--ink);padding:12px 16px;font-size:15px}
+.ul{border-bottom:1px solid currentColor;padding-bottom:2px}
+
+.tools{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,auto) minmax(0,1fr);align-items:center;gap:16px;padding-block:12px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);position:sticky;top:64px;background:var(--bg);z-index:10}
+.tools .ttl{justify-self:start}
+.flt{display:flex;justify-content:center;gap:22px;overflow-x:auto;scrollbar-width:none}
+.flt::-webkit-scrollbar{display:none}
+.flt button{flex:none;white-space:nowrap;color:var(--muted);padding:6px 0;min-height:36px}
+.flt button[aria-pressed=true]{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
+.sort{justify-self:end;display:flex;align-items:center;gap:8px}
+.sort select{font:inherit;font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:500;color:var(--ink);background:transparent;border:0;padding:8px 2px;cursor:pointer;max-width:200px}
+@media(max-width:1000px){.sort .lbl{display:none}.sort select{max-width:150px}}
+@media(max-width:760px){.tools{top:56px;grid-template-columns:minmax(0,1fr) auto}.tools .ttl{display:none}.flt{justify-content:flex-start}.sort select{max-width:112px}}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 10px;padding:22px 0 40px}
+@media(min-width:760px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:48px 14px}}
+@media(min-width:1180px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.pc{display:block;text-align:left;width:100%}
+.img{position:relative;aspect-ratio:4/5;max-width:100%;background:var(--paper);overflow:hidden;display:grid;place-items:center}
+.img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .35s}
+.img img+img{opacity:0}
+.pc:hover .img img+img{opacity:1}
+.img svg{width:46%;height:auto;color:var(--ink);opacity:.8;transition:transform .5s}
+.pc:hover .img svg{transform:scale(1.04)}
+.img .sp{position:absolute;left:12px;bottom:10px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.img .tg{position:absolute;left:12px;top:10px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;background:var(--bg);padding:3px 7px}
+.meta{padding-top:14px;display:grid;gap:3px;justify-items:center;text-align:center}
+.meta .nm{font-size:15px;font-weight:500;line-height:1.3}
+.meta .pr{font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pcw{position:relative;display:grid;align-content:start}
+.img .tg.off{left:auto;right:12px;background:var(--ink);color:var(--bg)}
+.meta .pr s,.ctab s{color:var(--muted);font-weight:400;margin-right:2px}
+.cmpb{justify-self:center;margin-top:8px;padding:6px 10px;min-height:36px;color:var(--muted);font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:500}
+.cmpb[aria-pressed=true]{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
+.fbtn{justify-self:end;display:flex;gap:6px;align-items:center;padding:8px 2px;min-height:36px}
+.fp{padding:20px;display:grid;gap:22px}
+.fg h3{margin:0 0 10px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:500;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{border:1px solid var(--line);padding:9px 14px;min-height:42px;font-size:14px}
+.chips button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.fp .foot{display:grid;grid-template-columns:1fr 2fr;gap:8px;position:sticky;bottom:0;background:var(--bg);padding-top:12px}
+.cbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:40;background:var(--ink);color:var(--bg);display:flex;align-items:center;gap:14px;padding:8px 8px 8px 18px;max-width:calc(100% - 32px);box-shadow:0 8px 30px rgba(0,0,0,.25)}
+.cbar .btn{background:var(--bg);color:var(--ink);border-color:var(--bg);min-height:42px;padding:0 16px}
+.cbar button.lk{color:var(--bg);opacity:.75;font-size:12px;letter-spacing:.08em;text-transform:uppercase;padding:8px}
+.dr.wide{width:min(980px,100%)}
+.ctab{border-collapse:collapse;width:100%;min-width:calc(130px + var(--n) * 170px)}
+.ctab th,.ctab td{padding:12px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;font-size:14px}
+.ctab th[scope=row]{width:130px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:500;color:var(--muted)}
+.ctab thead td{border-bottom:0}
+.ctab .img{aspect-ratio:1/1}
+.ctab .nm{font-weight:600;font-size:15px;margin-top:8px}
+.ctab .best{font-weight:600}
+.empty{grid-column:1/-1;padding:60px 0;text-align:center;color:var(--muted)}
+
+.sec{padding:clamp(48px,7vw,96px) 0;border-top:1px solid var(--line)}
+.sec h2{text-align:center;margin:0 auto 10px;max-width:18ch;text-wrap:balance;font-weight:600;font-size:clamp(26px,3.6vw,40px);letter-spacing:-.025em;line-height:1.05}
+.sec .lead{margin:0 auto 36px;color:var(--muted);max-width:52ch;text-align:center}
+.sec .eb{display:block;text-align:center;margin-bottom:10px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:0;border-top:1px solid var(--line)}
+.cols>div{padding:26px 22px;border-bottom:1px solid var(--line);text-align:center}
+.cols h3{margin:0 0 6px;font-size:16px;font-weight:600}
+.cols p{margin:0;color:var(--muted)}
+.cols .n{display:block;margin-bottom:14px}
+
+.quiz{max-width:640px;margin:0 auto}
+.qq{font-size:22px;font-weight:500;margin:6px 0 18px;text-align:center}
+#quiz>.cap{display:block;text-align:center}
+.qlink{display:block;margin:18px auto 0}
+.qo{display:grid;gap:8px}
+.qo button{display:flex;justify-content:space-between;gap:14px;align-items:center;text-align:left;width:100%;min-height:56px;padding:14px 16px;border:1px solid var(--line);transition:border-color .2s}
+.qo button:hover{border-color:var(--ink)}
+.qo small{color:var(--muted);font-size:13px}
+.qlink{margin-top:16px;display:inline-block}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:14px;margin-top:14px}
+.res .why{font-size:13px;color:var(--muted);margin:6px 0 0;text-align:center}
+
+.cta{display:flex;flex-wrap:wrap;gap:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 24px;background:var(--ink);color:var(--bg);font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:600;border:1px solid var(--ink)}
+.btn.o{background:transparent;color:var(--ink)}
+.btn.w{width:100%}
+.btn svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+footer{border-top:1px solid var(--line);padding:48px 0 96px}
+.fcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:28px}
+.fcols h4{margin:0 0 12px}
+.fcols a,.fcols span{display:block;padding:4px 0;color:var(--muted)}
+.fcols a:hover{color:var(--ink)}
+.fcols{text-align:left}
+@media(max-width:600px){.fcols{text-align:center}}
+.copy{margin-top:40px;color:var(--muted);font-size:13px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:50;display:flex;justify-content:flex-end}
+.dr{background:var(--bg);width:min(560px,100%);height:100%;overflow:auto;padding:0 0 calc(28px + env(safe-area-inset-bottom,0px))}
+@media(max-width:600px){.ov{align-items:flex-end}.dr{height:auto;max-height:94%}}
+.dr .top{position:sticky;top:0;background:var(--bg);display:flex;justify-content:space-between;align-items:center;padding:14px 20px;padding-top:calc(14px + env(safe-area-inset-top,0px));border-bottom:1px solid var(--line);z-index:2}
+.dr .x{min-height:40px;min-width:40px;font-size:22px;line-height:1}
+.gal{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.gal::-webkit-scrollbar{display:none}
+.gal>.img{flex:0 0 100%;scroll-snap-align:start}
+.galw{position:relative;background:var(--paper)}
+.galw .gal>.img img{object-fit:contain}
+.gnav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;background:var(--bg);color:var(--ink);font-size:24px;line-height:1;display:grid;place-items:center;box-shadow:0 2px 10px rgba(0,0,0,.15);z-index:2}
+.gnav.p{left:12px}.gnav.n{right:12px}
+.gnav[disabled]{opacity:0;pointer-events:none}
+.gcount{position:absolute;right:12px;bottom:12px;background:var(--bg);font-size:12px;padding:3px 8px;font-variant-numeric:tabular-nums;z-index:2}
+.dots{display:flex;justify-content:center;gap:6px;padding:12px 0 0}
+.dots button{width:8px;height:8px;border-radius:50%;background:var(--line);padding:0}
+.dots button[aria-current=true]{background:var(--ink)}
+@media(min-width:900px){
+  .ov.mid{justify-content:center;align-items:center;padding:28px}
+  .dr.prod{width:min(1140px,100%);height:auto;max-height:calc(100vh - 56px);display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);padding:0}
+  .dr.prod .top{grid-column:1/-1}
+  .dr.prod .pmedia{padding:20px;overflow:auto}
+  .dr.prod .db{overflow:auto;padding:24px 28px 28px}
+  .dr.prod .db h2{font-size:34px}
+}
+.db{padding:22px 20px 0;display:grid;gap:18px}
+.db h2{margin:4px 0 0;font-weight:600;font-size:28px;letter-spacing:-.02em;line-height:1.1}
+.db .pr{font-size:18px;margin-top:6px;font-variant-numeric:tabular-nums}
+.specs{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.specs li{padding:11px 0;border-bottom:1px solid var(--line)}
+.inc{margin:0;color:var(--muted)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:12px 18px;font-size:14px;z-index:70;max-width:calc(100% - 32px);text-align:center}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="promo cap" id="promo">Envíos a toda Colombia · Despacho al día siguiente</div>
+<header>
+  <div class="in hd">
+    <a class="cap side-l hide" id="h-ig" href="#" target="_blank" rel="noopener">Instagram</a>
+    <a class="logo" href="#inicio" aria-label="Retro Zone Store, inicio"><span class="lw">RETRO ZONE</span><span class="ls">STORE</span></a>
+    <a class="cap side-r" id="h-wa" href="#" target="_blank" rel="noopener">Escríbenos</a>
+  </div>
+  <nav class="in navc cap" aria-label="Secciones"><a href="#camaras" data-cat="todos">Tienda</a><a href="#camaras" data-cat="camaras">Cámaras</a><a href="#camaras" data-cat="accesorios" class="accl" hidden>Accesorios</a><a href="#camaras" data-cat="videojuegos" class="gml" hidden>Videojuegos</a><a href="#test">¿Cuál es para mí?</a><a href="#comprar">Cómo comprar</a><a href="#pagos">Pagos y envíos</a><a href="#rastrea">Rastrea tu envío</a></nav>
+</header>
+
+<main id="inicio">
+  <section class="herow"><div class="in hero">
+    <span class="cap" id="count">Cámaras digitales</span>
+    <h1>Lo mejor de los 2000</h1>
+    <p>Cámaras digitales, consolas y accesorios revisados uno por uno y listos para usar. Escoge el tuyo y escríbenos: te respondemos personalmente.</p>
+    <div class="cta hcta"><a class="btn" href="#camaras" data-cat="todos">Ver todo</a><a class="btn o" href="#test">Test: encuentra tu digicam ideal</a></div>
+    <div class="strip" id="strip" aria-hidden="true"></div>
+    <ul class="perks cap"><li>Envíos a toda Colombia</li><li>Envío asegurado</li><li>Despacho al día siguiente</li><li>Plan separe</li></ul>
+  </div></section>
+
+  <section id="camaras" aria-label="Productos disponibles">
+    <div class="in tools">
+      <span class="cap mut ttl" id="ttl">Todo</span>
+      <div class="flt cap" id="flt" role="group" aria-label="Filtrar por categoría"></div>
+      <button class="fbtn cap" id="fbtn" data-filters>Filtrar</button>
+    </div>
+    <div class="in"><div class="grid" id="grid" aria-live="polite"></div></div>
+  </section>
+
+  <section class="sec" id="accesorios" aria-label="Accesorios" hidden>
+    <div class="in">
+      <span class="cap mut eb">Complementa tu cámara</span><h2>Accesorios</h2><p class="lead">Pídelos solos o junto con tu cámara y te llegan en el mismo envío.</p>
+      <div class="grid" id="agrid"></div>
+    </div>
+  </section>
+
+  <section class="sec" id="videojuegos" aria-label="Videojuegos" hidden>
+    <div class="in">
+      <span class="cap mut eb">También tenemos</span><h2>Videojuegos y consolas</h2><p class="lead">Revisados y listos para jugar. Escríbenos para saber cómo están y qué incluyen.</p>
+      <div class="grid" id="ggrid"></div>
+    </div>
+  </section>
+
+  <section class="sec" id="busco" aria-label="Lista de espera">
+    <div class="in" style="display:grid;justify-items:center;text-align:center;gap:14px">
+      <span class="cap mut eb">Lista de espera</span><h2>¿Buscas una cámara que no está?</h2>
+      <p class="lead" style="margin-bottom:6px">Cuéntanos cuál quieres (marca, color o presupuesto) y te avisamos apenas nos llegue una parecida.</p>
+      <a class="btn" id="busco-wa" href="#" target="_blank" rel="noopener">Avísame cuando llegue</a>
+    </div>
+  </section>
+
+  <section class="sec" id="test">
+    <div class="in">
+      <span class="cap mut eb">Test de 30 segundos</span><h2>¿Cuál es para mí?</h2><p class="lead">Tres preguntas y te recomendamos las cámaras que van contigo.</p>
+      <div class="quiz" id="quiz"></div>
+    </div>
+  </section>
+
+  <section class="sec" id="comprar">
+    <div class="in">
+      <span class="cap mut eb">Fácil y por chat</span><h2>Cómo comprar</h2>
+      <p class="lead">Todo pasa por chat, con una persona real del otro lado.</p>
+      <div class="cols">
+        <div><span class="n cap mut">Paso 1</span><h3>Escoge tu cámara</h3><p>Mira sus características y toca “Pedir”.</p></div>
+        <div><span class="n cap mut">Paso 2</span><h3>Escríbenos</h3><p>Te confirmamos que sigue disponible y resolvemos tus dudas.</p></div>
+        <div><span class="n cap mut">Paso 3</span><h3>Paga y la enviamos</h3><p>Eliges cómo pagar, llenas tus datos de envío en un formulario corto y la despachamos a tu ciudad. Te mandamos el número de guía para que la rastrees.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="pagos">
+    <div class="in">
+      <span class="cap mut eb">Pagos y envíos</span><h2>Formas de pago</h2>
+      <p class="lead">Primero te confirmamos que tu cámara está disponible y luego te enviamos los datos o el link para pagar.</p>
+      <div class="cols">
+        <div><h3>Transferencia bancaria</h3><p>Desde cualquier banco por Bre-B con nuestra llave, o directo a nuestra cuenta Bancolombia. Te pasamos los datos por chat y nos envías el comprobante.</p></div>
+        <div><h3>Tarjeta de crédito</h3><p>Te enviamos un link de pago seguro de Bold o Wompi.</p></div>
+        <div><h3>Plan separe</h3><p>Separas tu cámara con el 50% por transferencia y pagas el resto en máximo una semana. La enviamos cuando completes el pago. Si decides no continuar, el abono no es reembolsable.</p></div>
+        <div><h3>Envíos</h3><p>A toda Colombia por Interrapidísimo, con la cámara asegurada. El envío lo paga quien compra. No manejamos contraentrega.</p></div>
+        <div><h3>Tiempos de despacho</h3><p>Despachamos al día siguiente de tu compra, y si alcanzamos, el mismo día. Los sábados recibimos pedidos hasta las 12 m. Los pedidos del fin de semana salen el lunes, o el martes si el lunes es festivo.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="rastrea">
+    <div class="in">
+      <span class="cap mut eb">Tu pedido</span><h2>Rastrea tu envío</h2>
+      <p class="lead">Cuando despachamos tu cámara te mandamos el número de guía por WhatsApp o Instagram. Escríbelo aquí y te mostramos por dónde va, directo en Interrapidísimo.</p>
+      <form class="track" id="track" novalidate><input id="guia" inputmode="numeric" autocomplete="off" placeholder="Número de guía" aria-label="Número de guía"><a class="btn" id="track-go" href="https://siguetuenvio.interrapidisimo.com/" target="_blank" rel="noopener">Rastrear</a></form>
+      <div class="tsteps"><span><b>1</b>Escribe tu número de guía</span><span><b>2</b>Toca Rastrear</span><span><b>3</b>Mira por dónde va tu cámara</span></div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="in" style="display:grid;gap:22px;justify-items:center">
+      <h2>¿Tienes dudas? Escríbenos</h2>
+      <div class="cta" id="cta" style="justify-content:center"></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="in">
+    <div class="fcols">
+      <div><h4 class="cap">Retro Zone</h4><span>Cámaras digitales retro, revisadas y listas para usar.</span></div>
+      <div><h4 class="cap">Tienda</h4><a href="#camaras" data-cat="todos">Todo lo disponible</a><a href="#camaras" data-cat="camaras">Cámaras</a><a href="#camaras" data-cat="accesorios" class="accl" hidden>Accesorios</a><a href="#camaras" data-cat="videojuegos" class="gml" hidden>Videojuegos</a><a href="#test">¿Cuál es para mí?</a></div>
+      <div><h4 class="cap">Ayuda</h4><a href="#comprar">Cómo comprar</a><a href="#pagos">Pagos y envíos</a><a href="#rastrea">Rastrea tu envío</a></div>
+      <div><h4 class="cap">Contacto</h4><a id="f-wa" href="#" target="_blank" rel="noopener">WhatsApp 300 250 7850</a><a id="f-ig" href="#" target="_blank" rel="noopener">Instagram @retrozonestore_</a></div>
+    </div>
+    <div class="copy"><span>© 2026 Retro Zone Store</span><span id="upd"></span></div>
+  </div>
+</footer>
+<div id="drawer"></div>
+<div id="toast" class="toast" role="status" hidden></div>
+
+<script type="application/json" id="catalogo-data">{"config":{"whatsapp":"3002507850","instagram":"retrozonestore_","actualizado":"2026-12-16"},"camaras":[{"id":"e7zkq5q0ja2arv6ab8p4","marca":"","modelo":"Lector de tarjetas SD y micro SD","tipo":"Accesorio","precio":15000,"lcd":[],"caract":["Para celulares con entrada USB C y USB"],"incluye":[],"fotos":["fotos/608691841fd732451fa81bbc3b303031.jpg","fotos/ec510bf6ed86f4f5d0457560db83ebbf.jpg"]},{"id":"gxt2giktc9csg2gxwngy","marca":"Nintendo","modelo":"3DS Old Liberada","tipo":"Videojuego","precio":470000,"lcd":[],"caract":["Nintendo 3DS modelo Old","Consola liberada","Memoria de 16 GB","9 juegos instalados","Posibilidad de seguir instalando más juegos","Pantalla superior con efecto 3D sin gafas"],"incluye":["Nintendo 3DS Old","Memoria de 16 GB CON JUEGOS","Cargador"],"test":{"uso":[],"estilo":"","nota":"Nintendo 3DS modelo Old"},"fotos":["fotos/157bb88c2b5c0eaa54288329ae490017.jpg","fotos/c28cb9a08b761032186a26ae5d789e2d.jpg","fotos/a6cbe5dc0abfc4a948172be158ad816e.jpg"]},{"id":"4opf19o3jpla0n7vyjq2","marca":"Samsung","modelo":"SH100","tipo":"Digicam","precio":450000,"antes":530000,"lcd":["14.2 MP","5X"],"caract":["14.2 megapíxeles","Sensor CCD","Zoom óptico de 5x","Lente gran angular de 26 mm","Pantalla táctil LCD de 3”","Conectividad Wi-Fi integrada","Grabación de video HD 720p","Estabilización digital de imagen","Smart Auto 2.0","Filtros creativos y detección de rostros"],"incluye":["Memoria","Cargador","Bateria","Cuerda"],"test":{"uso":["diario","viajes"],"estilo":"nitida","nota":"14,2 MP, zoom de 5x y Wi-Fi"},"fotos":["fotos/bf876be37fe67fe44e66d41478108b2b.jpg","fotos/be45a6a94ef3bd42fd4d03b2507f15d5.jpg","fotos/7c860bc756e804e8b03f244083fa2dba.jpg","fotos/ac5dbf5e8100feb402dbac7e298e4a1f.jpg","fotos/ae28433f480bfc0330023c5ccf038fd0.jpg","fotos/b5a7ba2e8124cef0727ff1f3cd49475f.jpg"],"ig":"https://www.instagram.com/p/DfxRyR_oF0W/?img_index=1"},{"id":"vkcub7v8ass5p6llzguw","marca":"Olympus","modelo":"SP600 UZ","tipo":"Digicam","precio":350000,"antes":400000,"lcd":["12 MP","15X"],"caract":["12 megapíxeles","Sensor CCD","Zoom óptico de 15x","Lente gran angular de 28 mm","Pantalla LCD de 2.7”","Estabilización de imagen","Grabación de video HD 720p","Modo Super Macro","Controles y modos de fotografía","Flash integrado","Diseño tipo bridge","Usa baterias AA"],"incluye":["Memoria","Baterias Recargables","Cuerda"],"test":{"uso":["diario","fiesta","viajes"],"estilo":"retro","nota":"12 MP y zoom de 15x"},"fotos":["fotos/b60bfe34524fd76e3d3c754c18368645.jpg","fotos/ac0a45c25c212eafb803096fe7061d52.jpg","fotos/f7570601137d78ceef3b2aa80385be30.jpg","fotos/9fb96a3e7f7f34e274346bf2958114a9.jpg","fotos/c27db177f377022b830b84af12547a8e.jpg"],"ig":"https://www.instagram.com/p/DgZBkBokfMr/"},{"id":"1taxfi0uarcpb4qal7wj","marca":"Nikon","modelo":"Coolpix L310","tipo":"Digicam","precio":400000,"antes":450000,"lcd":["14.1 MP","21X"],"caract":["14.1 megapíxeles","Sensor CCD","Zoom óptico de 21x","Lente gran angular de 25 mm","Pantalla LCD de 3”","Estabilización de imagen VR","Grabación de video HD 720p","Enfoque macro","Modos de fotografía y escenas","Flash integrado","Diseño tipo bridge con agarre ergonómico"],"incluye":["Memoria","Cuerda","Adaptador para pasar fotos"],"test":{"uso":["diario","fiesta","viajes"],"estilo":"nitida","nota":"14,1 MP y zoom de 21x"},"fotos":["fotos/c8b7b4aac6312a3ca04080ded6845bf8.jpg","fotos/8669b8d375bc3d4b6d08d431f58573d6.jpg","fotos/eadada53fcc57e65399f04f8e67f6e82.jpg","fotos/6e1f68a88591c0f12d16c64c9233e4ee.jpg","fotos/96b1a5d322b64ef2dd71b370a2a0c900.jpg","fotos/0002b19847174af3eb3dad3e9b03b5ca.jpg"],"ig":"https://www.instagram.com/p/DgZFFzqEZDc/?img_index=1"},{"id":"payfd4fy40seyfkl5rpb","marca":"Sony","modelo":"Handycam HDR-CX240","tipo":"Videocámara","precio":550000,"antes":650000,"lcd":["FULL HD","27X"],"caract":["Grabación de video Full HD 1920 × 1080","Sensor CMOS Exmor R","Zoom óptico de 27x","Zoom Clear Image de hasta 54x","Lente ZEISS Vario-Tessar","Estabilización de imagen SteadyShot","Pantalla LCD de 2.7”","Diseño compacto y ligero, ideal para viajes, eventos y recuerdos familiares"],"incluye":["Memoria","Bateria","Cargador"],"test":{"uso":["viajes","video"],"estilo":"nitida","nota":"Video Full HD y zoom de 27x"},"fotos":["fotos/49c963be27539185ac5fcc0497955622.jpg","fotos/4175a9780fcbf2845f1c1c0437a19490.jpg"],"ig":"https://www.instagram.com/p/DfNvRB_EQXW/?img_index=1"},{"id":"034ec8e6xs3j54uk958z","marca":"Fujifilm","modelo":"Instax Mini 12","tipo":"Cámara instantánea","precio":260000,"lcd":[],"caract":[],"incluye":["4 fotos","Cuerda"],"test":{"uso":["diario"],"estilo":"retro","nota":""},"fotos":["fotos/547a55ec1669787506f8bfaff6cdf5ef.jpg","fotos/7ce4da60cbfa1f2e8fd9a8f25091172a.jpg"],"ig":"https://www.instagram.com/p/DgBg_Hxxp7n/"},{"id":"1cwt6x6xixoekhttr58g","marca":"Sony","modelo":"Cybershot W610","tipo":"Digicam","precio":350000,"lcd":["14.1 MP","4X"],"caract":["14.1 megapíxeles","Sensor Super HAD CCD","Zoom óptico de 4x","Lente Sony gran angular de 26 mm","Pantalla LCD de 2.7 pulgadas","Modo panorámico de 360°","Detección de rostros","Modo automático inteligente","Grabación de video VGA","Diseño compacto y ligero"],"incluye":["Memoria","Cargador","Bateria","Cuerda"],"test":{"uso":["diario"],"estilo":"nitida","nota":"14,1 MP y zoom de 4x"},"fotos":["fotos/cd17d8843faae9bd37c23f7270ee8874.jpg","fotos/e8fd85e2d96f9070894197e84bc13e6a.jpg","fotos/4994d65084f69327e3b979067f9db026.jpg","fotos/9cc48dc5e193c77dbc806e50421105ca.jpg","fotos/0ea6010308718e3ea0dda30b971f049c.jpg","fotos/d07da7256e6fcbe5f27cab01464a2919.jpg"]},{"id":"zr071iab59l4504hzvys","marca":"Sony","modelo":"DSC - H2","tipo":"Digicam","precio":400000,"lcd":["6.0 MP","12X"],"caract":["6.0 megapíxeles","Sensor Super HAD CCD","Lente Carl Zeiss Vario-Tessar","Zoom óptico de 12x","Estabilización óptica Super SteadyShot","Pantalla LCD de 2 pulgadas","Visor electrónico","Controles manuales de fotografía","Modo macro","Grabación de video con sonido"],"incluye":["Baterías Recargables","Memoria","Cuerda"],"test":{"uso":["diario","fiesta","viajes"],"estilo":"nitida","nota":"6 MP y zoom de 12x"},"fotos":["fotos/6d42701220da1aeff8d4898305f57f38.jpg","fotos/439881272408bfcf03ef98aa48cf6c70.jpg","fotos/d948f279d0c8226d5bf7cf5178a1fd64.jpg","fotos/b2ba48aa3a2359be04fecaf0f0e07fd7.jpg","fotos/0962fa12c1ecc9362e70c71b4196c994.jpg","fotos/6f80582e1ab76f81b147c66cc4f5b32b.jpg"],"ig":"https://www.instagram.com/p/DgygZ1lkc52/?lqvp=Y3FheTFmaDN0dGk2"}]}</script>
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const nf = new Intl.NumberFormat("es-CO", {maximumFractionDigits:0});
+const money = n => "$" + nf.format(n || 0);
+const CAM = '<svg viewBox="0 0 120 80" aria-hidden="true"><rect x="8" y="18" width="104" height="54" rx="8" fill="none" stroke="currentColor" stroke-width="2.5"/><rect x="20" y="10" width="20" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="60" cy="45" r="17" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="60" cy="45" r="8" fill="none" stroke="currentColor" stroke-width="2.5"/><rect x="88" y="26" width="12" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>';
+const I_WA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 0 1-11.8 7L4 20l1-4.1A8 8 0 1 1 20 12z"/></svg>';
+const I_IG = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.6"/></svg>';
+let F = {precio:"", uso:[], estilo:"", tipo:"", desc:false}, CMP = [];
+let cat = "todos";
+const catOf = c => isAcc(c) ? "accesorios" : isGame(c) ? "videojuegos" : "camaras";
+const CATS = [["todos","Todo"],["camaras","Cámaras"],["accesorios","Accesorios"],["videojuegos","Videojuegos"]];
+let D, brand = "Todas", sort = "nuevo", last = null, tt = null, qi = 0, QA = {};
+
+const ig = () => D.config.instagram || "retrozonestore_";
+const igDM = () => "https://ig.me/m/" + encodeURIComponent(ig());
+const igProfile = () => "https://www.instagram.com/" + encodeURIComponent(ig()) + "/";
+function wa(){ let d = String(D.config.whatsapp || "").replace(/\D/g, ""); if (d.length === 10) d = "57" + d; return d; }
+const isAcc = c => c && c.tipo === "Accesorio";
+const isGame = c => c && (c.tipo === "Videojuego" || c.tipo === "Consola");
+const findP = id => D.camaras.find(x => x.id === id) || D.acc.find(x => x.id === id) || (D.games || []).find(x => x.id === id);
+const msgFor = c => isAcc(c) || isGame(c) ? "Hola Retro Zone! Me interesa: " + c.modelo + " de " + money(c.precio) + ". ¿Sigue disponible?" : c ? "Hola Retro Zone! Me interesa la " + c.marca + " " + c.modelo + " de " + money(c.precio) + ". ¿Sigue disponible?" : "Hola Retro Zone! Quiero información sobre sus cámaras.";
+const waLink = c => wa() ? "https://wa.me/" + wa() + "?text=" + encodeURIComponent(msgFor(c)) : igDM();
+function toast(m){ const t = $("#toast"); t.textContent = m; t.hidden = false; clearTimeout(tt); tt = setTimeout(() => t.hidden = true, 3800); }
+
+const off = c => (c.antes && c.antes > c.precio) ? Math.round((c.antes - c.precio) / c.antes * 100) : 0;
+const priceHTML = c => (off(c) ? "<s>" + money(c.antes) + "</s> " : "") + money(c.precio);
+function imgBox(c, i, withSpec){
+  const f = c.fotos || [];
+  let inner = f.length ? '<img src="' + esc(f[i || 0]) + '" alt="' + esc(c.marca + " " + c.modelo) + '" loading="lazy">' + (f[1] && i == null ? '<img src="' + esc(f[1]) + '" alt="" loading="lazy">' : "") : CAM;
+  const spec = withSpec && !f.length && c.lcd ? '<span class="sp">' + esc((c.lcd || []).join(" · ")) + "</span>" : "";
+  const tag = withSpec && c.tipo === "Videocámara" ? '<span class="tg">Video</span>' : "";
+  const dis = withSpec && off(c) ? '<span class="tg off">-' + off(c) + "%</span>" : "";
+  return '<div class="img">' + inner + spec + tag + dis + "</div>";
+}
+function card(c, noCmp){
+  const on = CMP.indexOf(c.id) >= 0;
+  return '<div class="pcw"><button class="pc" data-open="' + esc(c.id) + '" aria-label="' + esc(c.marca + " " + c.modelo + ", " + money(c.precio) + (off(c) ? ", " + off(c) + "% de descuento" : "")) + '">' + imgBox(c, null, true) +
+    '<div class="meta"><span class="cap mut">' + esc(c.marca || (isAcc(c) ? "Accesorio" : "")) + '</span><span class="nm">' + esc(c.modelo) + '</span><span class="pr">' + priceHTML(c) + "</span></div></button>" +
+    (noCmp ? "" : '<button class="cmpb" data-cmp="' + esc(c.id) + '" aria-pressed="' + on + '">' + (on ? "Comparando ✓" : "+ Comparar") + "</button>") + "</div>";
+}
+const RANGOS = [["a","Hasta $300.000",0,300000],["b","$300.000 a $450.000",300001,450000],["c","Más de $450.000",450001,9e12]];
+const USOS = [["diario","Día a día"],["fiesta","Fiestas"],["viajes","Viajes"],["video","Video"]];
+const ESTILOS = [["retro","Bien retro"],["nitida","Retro pero nítida"]];
+function pass(c){
+  if (cat !== "todos" && catOf(c) !== cat) return false;
+  if (brand !== "Todas" && c.marca !== brand) return false;
+  if (F.desc && !off(c)) return false;
+  if (F.precio){ const r = RANGOS.find(x => x[0] === F.precio); if (c.precio < r[2] || c.precio > r[3]) return false; }
+  if (F.uso.length && !F.uso.some(u => ((c.test && c.test.uso) || []).indexOf(u) >= 0)) return false;
+  if (F.estilo && !(c.test && c.test.estilo === F.estilo)) return false;
+  if (F.tipo && c.tipo !== F.tipo) return false;
+  return true;
+}
+const nFil = () => (F.precio ? 1 : 0) + F.uso.length + (F.estilo ? 1 : 0) + (F.tipo ? 1 : 0) + (F.desc ? 1 : 0) + (sort !== "nuevo" ? 1 : 0);
+function chipGroup(title, items, isOn, act){
+  return '<div class="fg"><h3>' + esc(title) + '</h3><div class="chips">' + items.map(x => '<button data-f="' + act + '" data-v="' + esc(x[0]) + '" aria-pressed="' + isOn(x[0]) + '">' + esc(x[1]) + "</button>").join("") + "</div></div>";
+}
+function filterPanel(){
+  const tipos = [...new Set(D.camaras.map(c => c.tipo).filter(Boolean))].sort().map(t => [t, t]);
+  const hasOff = D.camaras.some(c => off(c));
+  const count = D.all.filter(pass).length;
+  return '<div class="top"><span class="cap">Filtrar y ordenar</span><button class="x" data-close aria-label="Cerrar">×</button></div><div class="fp">' +
+    chipGroup("Ordenar", [["nuevo","Destacadas"],["asc","Menor precio"],["desc","Mayor precio"]], v => sort === v, "sort") +
+    (hasOff ? chipGroup("Ofertas", [["1","Solo en descuento"]], () => F.desc, "desc") : "") +
+    chipGroup("Precio", RANGOS.map(r => [r[0], r[1]]), v => F.precio === v, "precio") +
+    chipGroup("Ideal para", USOS, v => F.uso.indexOf(v) >= 0, "uso") +
+    chipGroup("Estilo de foto", ESTILOS, v => F.estilo === v, "estilo") +
+    (tipos.length > 1 ? chipGroup("Tipo", tipos, v => F.tipo === v, "tipo") : "") +
+    '<div class="foot"><button class="btn o" data-f="clear">Limpiar</button><button class="btn" data-close>Ver ' + count + (count === 1 ? " producto" : " productos") + "</button></div></div>";
+}
+function openFilters(){
+  last = document.activeElement;
+  $("#drawer").innerHTML = '<div class="ov" data-close><aside class="dr" role="dialog" aria-modal="true" aria-label="Filtrar y ordenar" id="fpanel">' + filterPanel() + "</aside></div>";
+  document.body.style.overflow = "hidden";
+}
+function setFilter(act, v){
+  if (act === "sort") sort = v;
+  else if (act === "desc") F.desc = !F.desc;
+  else if (act === "precio") F.precio = F.precio === v ? "" : v;
+  else if (act === "estilo") F.estilo = F.estilo === v ? "" : v;
+  else if (act === "tipo") F.tipo = F.tipo === v ? "" : v;
+  else if (act === "uso"){ const i = F.uso.indexOf(v); if (i >= 0) F.uso.splice(i, 1); else F.uso.push(v); }
+  else if (act === "clear"){ F = {precio:"", uso:[], estilo:"", tipo:"", desc:false}; sort = "nuevo"; brand = "Todas"; }
+  renderGrid();
+  const fp = $("#fpanel"); if (fp){ const sc = fp.scrollTop; fp.innerHTML = filterPanel(); fp.scrollTop = sc; }
+}
+/* ---------- comparar ---------- */
+function spec(c){
+  const t = (c.caract || []).join(" · ") + " " + (c.tipo || "");
+  const m = (re) => { const x = t.match(re); return x ? x[1].replace(",", ".") : ""; };
+  const mp = m(/(\d+(?:[.,]\d+)?)\s*(?:megap|MP\b)/i), zm = m(/(\d+(?:[.,]\d+)?)\s*x\b/i), sc = m(/(\d+(?:[.,]\d+)?)\s*(?:"|”|″|pulg)/i);
+  const vid = /full hd|1080/i.test(t) ? "Full HD" : /720p|hd 720/i.test(t) ? "HD 720p" : /vga/i.test(t) ? "VGA" : /video/i.test(t) ? "Sí" : "—";
+  const est = /estabiliz|steadyshot|o\.i\.s|dual is|\(is\)|\bis\b/i.test(t) ? "Sí" : "No indica";
+  return {mp:mp ? +mp : null, zoom:zm ? +zm : null, pantalla:sc ? +sc : null, video:vid, estab:est};
+}
+function renderCmpBar(){
+  let bar = $("#cbar");
+  if (!CMP.length){ if (bar) bar.remove(); return; }
+  if (!bar){ bar = document.createElement("div"); bar.id = "cbar"; bar.className = "cbar"; document.body.appendChild(bar); }
+  bar.innerHTML = '<span>' + CMP.length + (CMP.length === 1 ? " cámara · elige otra" : " cámaras") + '</span>' +
+    (CMP.length > 1 ? '<button class="btn" data-cmpopen>Comparar</button>' : "") + '<button class="lk" data-cmpclear>Limpiar</button>';
+}
+function openCompare(){
+  const cs = CMP.map(id => D.camaras.find(c => c.id === id)).filter(Boolean);
+  if (cs.length < 2) return;
+  last = document.activeElement;
+  const S = cs.map(spec);
+  const best = (k, hi) => { const v = S.map(s => s[k]).filter(x => x != null); if (v.length < 2) return null; return hi ? Math.max(...v) : Math.min(...v); };
+  const bMp = best("mp", true), bZm = best("zoom", true), bSc = best("pantalla", true), bPr = Math.min(...cs.map(c => c.precio));
+  const cell = (v, isBest) => "<td" + (isBest ? ' class="best"' : "") + ">" + v + "</td>";
+  const row = (label, fn) => '<tr><th scope="row">' + label + "</th>" + cs.map((c, i) => fn(c, S[i])).join("") + "</tr>";
+  const usoTxt = c => ((c.test && c.test.uso) || []).map(u => (USOS.find(x => x[0] === u) || [u, u])[1]).join(", ") || "—";
+  const table = '<table class="ctab" style="--n:' + cs.length + '"><thead><tr><td></td>' + cs.map(c => "<td>" + imgBox(c, null, true) + '<div class="cap mut" style="margin-top:8px">' + esc(c.marca) + '</div><div class="nm">' + esc(c.modelo) + "</div></td>").join("") + "</tr></thead><tbody>" +
+    row("Precio", c => cell(priceHTML(c) + (off(c) ? " <span class=\"mut\">(-" + off(c) + "%)</span>" : ""), c.precio === bPr)) +
+    row("Tipo", c => cell(esc(c.tipo || "—"))) +
+    row("Megapíxeles", (c, s) => cell(s.mp != null ? esc(String(s.mp).replace(".", ",")) + " MP" : "—", s.mp != null && s.mp === bMp)) +
+    row("Zoom óptico", (c, s) => cell(s.zoom != null ? esc(String(s.zoom).replace(".", ",")) + "x" : "—", s.zoom != null && s.zoom === bZm)) +
+    row("Pantalla", (c, s) => cell(s.pantalla != null ? esc(String(s.pantalla).replace(".", ",")) + "\"" : "—", s.pantalla != null && s.pantalla === bSc)) +
+    row("Video", (c, s) => cell(esc(s.video))) +
+    row("Estabilización", (c, s) => cell(esc(s.estab))) +
+    row("Ideal para", c => cell(esc(usoTxt(c)))) +
+    row("Estilo", c => cell(esc(((ESTILOS.find(x => x[0] === (c.test && c.test.estilo)) || ["", "—"])[1])))) +
+    row("Incluye", c => cell(esc((c.incluye || []).join(", ") || "—"))) +
+    row("", c => '<td><a class="btn w" href="' + esc(waLink(c)) + '" target="_blank" rel="noopener">Pedir</a></td>') +
+    "</tbody></table>";
+  $("#drawer").innerHTML = '<div class="ov" data-close><aside class="dr wide" role="dialog" aria-modal="true" aria-label="Comparar cámaras">' +
+    '<div class="top"><span class="cap">Comparar ' + cs.length + ' cámaras</span><button class="x" data-close aria-label="Cerrar">×</button></div>' +
+    '<div style="padding:16px 20px 0"><p class="mut" style="margin:0 0 12px;font-size:14px">En negrita, lo mejor de cada fila.</p><div class="scroll">' + table + "</div></div></aside></div>";
+  document.body.style.overflow = "hidden";
+  const x = $("#drawer .x"); if (x) x.focus();
+}
+
+function renderGrid(){
+  let list = D.all.filter(pass);
+  if (sort === "asc") list = list.slice().sort((a, b) => a.precio - b.precio);
+  if (sort === "desc") list = list.slice().sort((a, b) => b.precio - a.precio);
+  $("#grid").innerHTML = list.length ? list.map(c => card(c, catOf(c) !== "camaras")).join("") : '<p class="empty">Por ahora no hay productos aquí. Escríbenos y te avisamos cuando lleguen nuevos.</p>';
+  const inCat = D.all.filter(c => cat === "todos" || catOf(c) === cat);
+  const brands = cat === "camaras" ? ["Todas"].concat([...new Set(inCat.map(c => c.marca).filter(Boolean))].sort()) : [];
+  $("#ttl").textContent = list.length + (list.length === 1 ? " producto" : " productos");
+  const nf = nFil(); $("#fbtn").textContent = nf ? "Filtrar (" + nf + ")" : "Filtrar";
+  const cats = CATS.filter(x => x[0] === "todos" || D.all.some(c => catOf(c) === x[0]));
+  $("#flt").innerHTML = cats.map(x => '<button data-cat="' + x[0] + '" aria-pressed="' + (x[0] === cat) + '">' + x[1] + "</button>").join("") +
+    (inCat.some(c => off(c)) ? '<button data-f="desc" aria-pressed="' + F.desc + '">En descuento</button>' : "") +
+    (brands.length > 2 ? brands.map(b => '<button data-brand="' + esc(b) + '" aria-pressed="' + (b === brand) + '">' + esc(b) + "</button>").join("") : "");
+}
+function renderStrip(){
+  const n = Math.min(5, Math.max(3, D.camaras.length));
+  $("#strip").innerHTML = D.camaras.slice(0, n).map(c => "<span>" + ((c.fotos || [])[0] ? '<img data-trim="' + esc(c.fotos[0]) + '" alt="">' : CAM) + "</span>").join("");
+  document.querySelectorAll("#strip img[data-trim]").forEach(trimInto);
+}
+/* Recorta alrededor de la cámara (fondo liso) para la tira del inicio */
+function trimInto(el){
+  const src = el.getAttribute("data-trim"), im = new Image();
+  im.onload = () => {
+    try{
+      const k = Math.min(1, 480 / Math.max(im.naturalWidth, im.naturalHeight)), w = Math.max(1, Math.round(im.naturalWidth * k)), h = Math.max(1, Math.round(im.naturalHeight * k));
+      const cv = document.createElement("canvas"); cv.width = w; cv.height = h;
+      const x = cv.getContext("2d", {willReadFrequently:true}); x.drawImage(im, 0, 0, w, h);
+      const px = x.getImageData(0, 0, w, h).data, at = (i, j) => (j * w + i) * 4;
+      const cs = [at(0, 0), at(w - 1, 0), at(0, h - 1), at(w - 1, h - 1)];
+      const bg = [0, 1, 2, 3].map(ch => cs.reduce((s, o) => s + px[o + ch], 0) / 4);
+      let x0 = w, y0 = h, x1 = -1, y1 = -1;
+      for (let j = 0; j < h; j += 2) for (let i = 0; i < w; i += 2){
+        const o = at(i, j);
+        const diff = bg[3] < 20 ? px[o + 3] : Math.abs(px[o] - bg[0]) + Math.abs(px[o + 1] - bg[1]) + Math.abs(px[o + 2] - bg[2]);
+        if (diff > 48){ if (i < x0) x0 = i; if (i > x1) x1 = i; if (j < y0) y0 = j; if (j > y1) y1 = j; }
+      }
+      if (x1 < 0 || (x1 - x0) * (y1 - y0) > w * h * 0.8){ el.src = src; return; }
+      const side = Math.max(x1 - x0, y1 - y0) * 1.4, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+      const out = document.createElement("canvas"); out.width = out.height = 480;
+      const o2 = out.getContext("2d");
+      o2.fillStyle = bg[3] < 20 ? "#ffffff" : "rgb(" + bg.slice(0, 3).map(Math.round).join(",") + ")"; o2.fillRect(0, 0, 480, 480);
+      const s = 480 / side; o2.drawImage(cv, (side / 2 - cx) * s, (side / 2 - cy) * s, w * s, h * s);
+      el.src = out.toDataURL("image/jpeg", .9);
+    }catch(err){ el.src = src; }
+  };
+  im.onerror = () => { el.remove(); };
+  im.src = src;
+}
+function renderAcc(){
+  const has = D.acc.length > 0;
+  $("#accesorios").hidden = true;
+  document.querySelectorAll(".accl").forEach(a => a.hidden = !has);
+  const hg = (D.games || []).length > 0;
+  $("#videojuegos").hidden = true;
+  document.querySelectorAll(".gml").forEach(a => a.hidden = !hg);
+}
+function renderStatic(){
+  $("#count").textContent = D.all.length + (D.all.length === 1 ? " producto disponible" : " productos disponibles");
+  $("#h-wa").href = waLink(null); $("#f-wa").href = waLink(null);
+  $("#busco-wa").href = wa() ? "https://wa.me/" + wa() + "?text=" + encodeURIComponent("Hola Retro Zone! Estoy buscando una cámara: ") : igDM();
+  $("#h-ig").href = igProfile(); $("#f-ig").href = igProfile();
+  $("#cta").innerHTML = '<a class="btn" href="' + esc(waLink(null)) + '" target="_blank" rel="noopener">' + I_WA + 'WhatsApp</a>' +
+    '<a class="btn o" href="' + esc(igDM()) + '" target="_blank" rel="noopener">' + I_IG + "Instagram</a>";
+  const up = D.config.actualizado;
+  if (up) $("#upd").textContent = "Disponibilidad al " + new Date(up + "T12:00:00").toLocaleDateString("es-CO", {day:"numeric", month:"long", year:"numeric"});
+}
+
+function galIdx(){ const g = $("#gal"); return g ? Math.round(g.scrollLeft / Math.max(1, g.clientWidth)) : 0; }
+function galGo(i){ const g = $("#gal"); if (!g) return; const n = g.children.length; i = Math.max(0, Math.min(n - 1, i)); g.scrollTo({left:i * g.clientWidth, behavior:matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"}); }
+function galSync(){
+  const g = $("#gal"); if (!g) return; const i = galIdx(), n = g.children.length;
+  const c = $("#gcount"); if (c) c.textContent = (i + 1) + " / " + n;
+  const p = $("#drawer .gnav.p"), nx = $("#drawer .gnav.n"); if (p) p.disabled = i === 0; if (nx) nx.disabled = i === n - 1;
+  document.querySelectorAll("#dots button").forEach((b, k) => b.setAttribute("aria-current", k === i ? "true" : "false"));
+}
+function openDrawer(id){
+  const c = findP(id); if (!c) return;
+  last = document.activeElement;
+  const f = c.fotos || [];
+  const gal = f.length ? '<div class="galw"><div class="gal" id="gal" tabindex="0" aria-label="Fotos">' + f.map((x, i) => imgBox(c, i, false)).join("") + "</div>" +
+    (f.length > 1 ? '<button class="gnav p" data-gnav="-1" aria-label="Foto anterior" disabled>‹</button><button class="gnav n" data-gnav="1" aria-label="Foto siguiente">›</button><span class="gcount" id="gcount">1 / ' + f.length + "</span>" : "") + "</div>" +
+    (f.length > 1 ? '<div class="dots" id="dots">' + f.map((x, i) => '<button data-gdot="' + i + '" aria-label="Foto ' + (i + 1) + '"' + (i === 0 ? ' aria-current="true"' : "") + "></button>").join("") + "</div>" : "") : imgBox(c, null, true);
+  $("#drawer").innerHTML = '<div class="ov mid" data-close><aside class="dr prod" role="dialog" aria-modal="true" aria-labelledby="d-t">' +
+    '<div class="top"><span class="cap">' + esc(c.marca || c.tipo || "") + '</span><button class="x" data-close aria-label="Cerrar">×</button></div><div class="pmedia">' + gal + "</div>" +
+    '<div class="db"><div><span class="cap mut">' + esc(c.tipo || "") + '</span><h2 id="d-t">' + esc(c.modelo) + '</h2><div class="pr">' + (off(c) ? '<s class="mut" style="margin-right:8px">' + money(c.antes) + "</s>" : "") + money(c.precio) + (off(c) ? ' <span class="cap">-' + off(c) + "%</span>" : "") + "</div>" + (off(c) ? '<div class="mut" style="font-size:14px;margin-top:2px">Ahorras ' + money(c.antes - c.precio) + "</div>" : "") + "</div>" +
+    '<div style="display:grid;gap:8px"><a class="btn w" href="' + esc(waLink(c)) + '" target="_blank" rel="noopener">' + I_WA + "Pedir por WhatsApp</a>" +
+    '<a class="btn o w" href="' + esc(igDM()) + '" target="_blank" rel="noopener" data-copy="' + esc(msgFor(c)) + '">' + I_IG + "Pedir por Instagram</a></div>" +
+    ((c.caract || []).length ? '<div><span class="cap mut">Características</span><ul class="specs" style="margin-top:10px">' + c.caract.map(x => "<li>" + esc(x) + "</li>").join("") + "</ul></div>" : "") +
+    ((c.incluye || []).length ? '<div><span class="cap mut">Incluye</span><p class="inc" style="margin-top:8px">' + esc(c.incluye.join(" · ")) + "</p></div>" : "") +
+    (c.ig ? '<a class="cap ul" style="justify-self:start" href="' + esc(c.ig) + '" target="_blank" rel="noopener">Ver más fotos y video en Instagram</a>' : "") +
+    '<p class="mut" style="margin:0;font-size:14px">' + esc(isAcc(c) || isGame(c) ? "Envío a toda Colombia, pagado por quien compra. Si lo pides junto con otra compra, va en el mismo envío." : "Envío a toda Colombia, pagado por quien compra. La despachamos al día siguiente de tu compra. Puedes separarla con el 50%.") + "</p></div></aside></div>";
+  document.body.style.overflow = "hidden";
+  const g = $("#gal"); if (g) g.addEventListener("scroll", galSync, {passive:true});
+  const x = $("#drawer .x"); if (x) x.focus();
+}
+function closeDrawer(){ $("#drawer").innerHTML = ""; document.body.style.overflow = ""; if (last && last.focus) last.focus(); last = null; }
+
+const QS = [
+  {k:"uso", q:"¿Para qué la quieres?", o:[["diario","Fotos del día a día","Amigos, outfits, momentos"],["fiesta","Fiestas y salidas","Fotos con flash, de noche"],["viajes","Viajes y paisajes","Necesito buen zoom"],["video","Grabar videos","Recuerdos y eventos"]]},
+  {k:"estilo", q:"¿Qué estilo de foto te gusta?", o:[["retro","Bien retro, estilo 2000s","Colores y granito de época"],["nitida","Retro pero más nítida","Más megapíxeles y detalle"]]},
+  {k:"presu", q:"¿Cuánto quieres invertir?", o:[[300000,"Hasta $300.000",""],[450000,"Hasta $450.000",""],[9e9,"Lo que valga la que me guste",""]]}
+];
+function score(c){
+  const t = c.test || {uso:[], estilo:""}; let s = 0;
+  if (t.uso.indexOf(QA.uso) >= 0) s += 3;
+  if (t.estilo === QA.estilo) s += 2;
+  if (c.precio <= QA.presu) s += 2; else if (c.precio <= QA.presu * 1.2) s += .5; else s -= 2;
+  return s;
+}
+function renderQuiz(){
+  const box = $("#quiz");
+  if (qi < QS.length){
+    const Q = QS[qi];
+    box.innerHTML = '<span class="cap mut">Pregunta ' + (qi + 1) + " de " + QS.length + '</span><p class="qq">' + esc(Q.q) + '</p><div class="qo">' +
+      Q.o.map((o, i) => '<button data-qopt="' + i + '"><span>' + esc(o[1]) + (o[2] ? "<br><small>" + esc(o[2]) + "</small>" : "") + '</span><span aria-hidden="true">→</span></button>').join("") + "</div>" +
+      (qi ? '<button class="cap ul qlink" data-qback>Volver</button>' : "");
+    return;
+  }
+  const r = D.camaras.map(c => ({c, s:score(c)})).sort((a, b) => b.s - a.s || a.c.precio - b.c.precio);
+  let top = r.filter(x => x.s > 0).slice(0, 3); if (!top.length) top = r.slice(0, 2);
+  box.innerHTML = '<span class="cap mut">Te recomendamos</span><div class="res" style="margin-top:14px">' + top.map((x, i) =>
+    '<div>' + card(x.c, true) + '<p class="why">' + (i === 0 ? "Tu mejor opción · " : "") + esc((x.c.test && x.c.test.nota) || "") + "</p></div>").join("") +
+    '</div><button class="cap ul qlink" data-qreset>Hacer el test otra vez</button>';
+}
+
+const trackURL = () => "https://siguetuenvio.interrapidisimo.com/" + ($("#guia").value || "").replace(/\D/g, "");
+document.getElementById("track").addEventListener("submit", e => { e.preventDefault(); document.getElementById("track-go").click(); });
+document.getElementById("guia").addEventListener("input", () => { document.getElementById("track-go").href = trackURL(); });
+document.addEventListener("click", e => {
+  const tg = e.target.closest("#track-go");
+  if (tg){
+    const n = ($("#guia").value || "").replace(/\D/g, "");
+    if (n.length < 6){ e.preventDefault(); toast("Escribe tu número de guía (te lo mandamos por chat cuando despachamos)."); $("#guia").focus(); return; }
+    tg.href = trackURL();
+    return;
+  }
+  const cp = e.target.closest("[data-copy]");
+  if (cp){ try{ navigator.clipboard.writeText(cp.dataset.copy).then(() => toast("Mensaje copiado: pégalo en el chat de Instagram"), () => {}); }catch(err){} return; }
+  const qo = e.target.closest("[data-qopt]");
+  if (qo){ QA[QS[qi].k] = QS[qi].o[+qo.dataset.qopt][0]; qi++; renderQuiz(); return; }
+  if (e.target.closest("[data-qback]")){ qi = Math.max(0, qi - 1); renderQuiz(); return; }
+  if (e.target.closest("[data-qreset]")){ qi = 0; QA = {}; renderQuiz(); return; }
+  const gn = e.target.closest("[data-gnav]"); if (gn){ galGo(galIdx() + Number(gn.dataset.gnav)); return; }
+  const gd = e.target.closest("[data-gdot]"); if (gd){ galGo(Number(gd.dataset.gdot)); return; }
+  const cm = e.target.closest("[data-cmp]");
+  if (cm){ const id = cm.dataset.cmp, i = CMP.indexOf(id);
+    if (i >= 0) CMP.splice(i, 1); else if (CMP.length >= 3){ toast("Puedes comparar hasta 3 cámaras"); return; } else CMP.push(id);
+    renderGrid(); renderCmpBar(); return; }
+  if (e.target.closest("[data-cmpopen]")){ openCompare(); return; }
+  if (e.target.closest("[data-cmpclear]")){ CMP = []; renderGrid(); renderCmpBar(); return; }
+  if (e.target.closest("[data-filters]")){ openFilters(); return; }
+  const fb = e.target.closest("[data-f]"); if (fb){ setFilter(fb.dataset.f, fb.dataset.v); return; }
+  const o = e.target.closest("[data-open]"); if (o){ openDrawer(o.dataset.open); return; }
+  const b = e.target.closest("[data-brand]"); if (b){ brand = b.dataset.brand; renderGrid(); return; }
+  const ct = e.target.closest("[data-cat]"); if (ct){ cat = ct.dataset.cat; brand = "Todas"; renderGrid(); return; }
+  const cl = e.target.closest("[data-close]");
+  if (cl && (cl.classList.contains("ov") ? e.target === cl : true)) closeDrawer();
+});
+document.addEventListener("keydown", e => {
+  if (!$("#drawer").innerHTML) return;
+  if (e.key === "Escape") closeDrawer();
+  else if ((e.key === "ArrowRight" || e.key === "ArrowLeft") && $("#gal")){ e.preventDefault(); galGo(galIdx() + (e.key === "ArrowRight" ? 1 : -1)); }
+});
+
+try{
+  D = JSON.parse($("#catalogo-data").textContent); D.camaras = D.camaras || []; D.config = D.config || {};
+  D.all = D.camaras.slice(); D.acc = D.camaras.filter(isAcc); D.games = D.camaras.filter(isGame); D.camaras = D.camaras.filter(c => !isAcc(c) && !isGame(c));
+  renderStatic(); renderAcc();
+  setTimeout(() => { const h = location.hash && document.getElementById(location.hash.slice(1)); if (h) h.scrollIntoView(); }, 60); renderStrip(); renderGrid(); renderQuiz();
+}catch(err){ $("#grid").innerHTML = '<p class="empty">No pudimos cargar las cámaras. Recarga la página o escríbenos por Instagram.</p>'; }
+}
+</script>
+</body>
+</html>
