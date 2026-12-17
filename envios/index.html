@@ -287,5 +287,12 @@ setMode();
 preview();
 }
 </script>
+<script>
+document.addEventListener("click", function(e){
+  var gc = window.goatcounter; if (!gc || !gc.count) return;
+  if (e.target.closest("#go-gf")) gc.count({path: "formulario enviado: " + location.pathname.replace(/\//g, ""), title: "Formulario enviado", event: true});
+});
+</script>
+<script data-goatcounter="https://retrozonestoree.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
