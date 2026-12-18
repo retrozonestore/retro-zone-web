@@ -134,7 +134,7 @@ textarea.copy{width:100%;min-height:200px;font:14px/1.5 ui-monospace,Menlo,monos
             <label class="opt"><input type="radio" name="pago" value="Plan separe">Plan separe</label>
           </div>
         </fieldset>
-        <button class="btn" type="submit">Revisar y enviar mis datos</button>
+        <button class="btn" type="submit">Enviar mis datos</button>
         <p class="privacy">Tus datos no se guardan en esta página: se envían directo a Retro Zone y los usamos únicamente para despachar tu pedido.</p>
       </form>
       <div id="done" hidden></div>
@@ -220,6 +220,23 @@ function validate(v){
   if (!first && !v.pago) first = form.querySelector("input[name=pago]");
   return first;
 }
+async function sendNow(v){
+  const btn = form.querySelector("button[type=submit]");
+  if (btn.disabled) return;
+  btn.disabled = true; const label = btn.textContent; btn.textContent = "Enviando…";
+  const msg = message(v);
+  try{
+    await fetch("https://docs.google.com/forms/d/e/1FAIpQLSc5y-3HZkM45XiWIX3QarH0gy_teeqDw8mDoEIpAOjCVLcMAg/formResponse", {method:"POST", mode:"no-cors", body:new URLSearchParams({"entry.1143295080": msg})});
+    const done = $("#done");
+    done.innerHTML = '<div class="done"><h2>¡Listo! Recibimos tus datos 💛</h2><p>Te escribimos por WhatsApp cuando despachemos tu pedido, con tu número de guía.</p><p style="font-size:14px">Ya puedes cerrar esta página.</p></div>';
+    form.hidden = true; done.hidden = false;
+    done.scrollIntoView({behavior:"auto", block:"start"});
+    if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({path: "formulario enviado: " + location.pathname.replace(/\//g, ""), title: "Formulario enviado", event: true});
+  }catch(e){
+    showDone(v);
+  }
+  btn.disabled = false; btn.textContent = label;
+}
 function showDone(v){
   const msg = message(v);
   const wa = "https://wa.me/" + WA + "?text=" + encodeURIComponent(msg);
@@ -267,7 +284,7 @@ form.addEventListener("submit", e => {
   e.preventDefault();
   const v = vals(), bad = validate(v);
   if (bad){ bad.focus(); toast("Revisa los campos marcados."); return; }
-  showDone(v);
+  sendNow(v);
 });
 document.addEventListener("click", e => {
   if (e.target.closest("#go-gf")) setTimeout(() => { const g = $("#go-gf"); if (g){ g.textContent = "✓ Datos enviados"; g.classList.add("ghost"); } const t = $("#gf-txt"); if (t) t.textContent = "¡Listo! Ya tenemos tus datos. Te escribimos con tu número de guía."; }, 400);
