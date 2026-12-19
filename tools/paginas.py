@@ -3,8 +3,9 @@
 #   - sitemap.xml y robots.txt
 #   - catalogo-meta.csv (para el catálogo de WhatsApp Business / Meta)
 #   - las fotos que falten en /fotos
+#   - fotos-chicas.json (fotos en miniatura que conviene volver a subir)
 # Lo corre GitHub solo cada hora (.github/workflows/paginas.yml). Uso manual: python3 tools/paginas.py
-import base64, csv, html, json, os, re, shutil, unicodedata, urllib.request
+import base64, csv, struct, html, json, os, re, shutil, unicodedata, urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = "https://retrozonestoree.com"
@@ -48,6 +49,25 @@ def foto_local(path):
         except Exception:
             pass
     return False
+
+
+def medida(path):
+    """Ancho y alto de una foto JPG (o None si no se puede leer)."""
+    try:
+        b = open(os.path.join(ROOT, path), "rb").read()
+    except OSError:
+        return None
+    i = 2
+    while i < len(b) - 9:
+        if b[i] != 0xFF:
+            i += 1
+            continue
+        m = b[i + 1]
+        if m in (0xC0, 0xC1, 0xC2):
+            h, w = struct.unpack(">HH", b[i + 5:i + 9])
+            return w, h
+        i += 2 + struct.unpack(">H", b[i + 2:i + 4])[0]
+    return None
 
 
 def nombre(c):
@@ -148,7 +168,7 @@ def main():
     doc = get("publico/catalogo")["fields"]
     cams = json.loads(doc["json"]["stringValue"])["camaras"]
     out_dir = os.path.join(ROOT, "camaras")
-    usados, urls, filas = set(), [], []
+    usados, urls, filas, chicas = set(), [], [], []
     nuevas = {}
     for c in cams:
         s = slug(nombre(c))
@@ -157,6 +177,10 @@ def main():
         usados.add(s)
         url = f"{SITE}/camaras/{s}/"
         fotos_ok = [p for p in (c.get("fotos") or []) if foto_local(p)]
+        for p in fotos_ok:
+            m = medida(p)
+            if m and max(m) < 600:
+                chicas.append(os.path.splitext(os.path.basename(p))[0])
         html_txt, desc, img = pagina(c, url, fotos_ok)
         nuevas[s] = html_txt
         urls.append(url)
@@ -184,6 +208,8 @@ def main():
         w = csv.DictWriter(f, fieldnames=["id", "title", "description", "availability", "condition", "price", "link", "image_link", "brand", "additional_image_link"])
         w.writeheader()
         w.writerows(filas)
+    # Fotos en miniatura (la app avisa para volver a subirlas).
+    json.dump({"ids": sorted(set(chicas))}, open(os.path.join(ROOT, "fotos-chicas.json"), "w"))
     print(f"{len(cams)} productos · páginas en /camaras · sitemap.xml · catalogo-meta.csv")
 
 

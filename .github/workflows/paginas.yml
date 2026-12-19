@@ -1,5 +1,5 @@
 # Cada hora: actualiza las páginas de cada producto (Google), sitemap.xml,
-# catalogo-meta.csv (catálogo de WhatsApp) y las fotos, desde el catálogo publicado en Firebase.
+# catalogo-meta.csv fotos-chicas.json (catálogo de WhatsApp) y las fotos, desde el catálogo publicado en Firebase.
 name: Páginas de productos
 on:
   schedule:
