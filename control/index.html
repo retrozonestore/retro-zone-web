@@ -45,6 +45,23 @@
       }
     };
   </script>
+  <script>
+    // Aviso cuando llega un pedido. En la app de escritorio de la Mac usa sus notificaciones (rzNotify).
+    window.rzAviso = function (titulo, texto) {
+      try {
+        if (window.rzNotify) return window.rzNotify(titulo, texto);
+        if (window.Notification && Notification.permission === 'granted') new Notification(titulo, { body: texto, icon: 'icons/Icon-192.png' });
+      } catch (e) {}
+    };
+    // Número de pendientes en el ícono de la app.
+    window.rzNumero = function (n) {
+      try {
+        if (window.rzBadge) return window.rzBadge(n);
+        if (n > 0 && navigator.setAppBadge) navigator.setAppBadge(n).catch(function () {});
+        else if (navigator.clearAppBadge) navigator.clearAppBadge().catch(function () {});
+      } catch (e) {}
+    };
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>
