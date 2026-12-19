@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <base href="/control/">
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="description" content="Inventario y ventas de Retro Zone Store.">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#2A1155">
+
+  <!-- Para instalarla en iPhone y iPad (Safari → Compartir → Agregar a inicio) -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="Retro Zone">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="favicon.png"/>
+
+  <title>Retro Zone Control</title>
+  <link rel="manifest" href="manifest.json">
+  <style>
+    html, body { margin: 0; height: 100%; background: #2A1155; }
+    #carga { position: fixed; inset: 0; display: grid; place-items: center; color: #fff;
+      font: 600 15px -apple-system, system-ui, sans-serif; letter-spacing: .08em; }
+  </style>
+</head>
+<body>
+  <div id="carga">RETRO ZONE · CARGANDO…</div>
+  <script>
+    window.addEventListener('flutter-first-frame', function () { var c = document.getElementById('carga'); if (c) c.remove(); });
+  </script>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>
