@@ -307,6 +307,18 @@ try{
     ["canal", "pago", "entrega"].forEach(k => { const r = form.querySelector("input[name=" + k + "][value=\"" + CSS.escape(d[k] || "") + "\"]"); if (r) r.checked = true; });
   }
 }catch(e){}
+// Si viene de pagar con Bold: deja marcado el pago y el producto.
+try{
+  const q = new URLSearchParams(location.search);
+  if (q.get("pago") === "Bold"){
+    const opts = form.querySelector('input[name=pago]').closest(".opts");
+    let r = form.querySelector('input[name=pago][value="Pago en línea (Bold)"]');
+    if (!r){ const l = document.createElement("label"); l.className = "opt"; l.innerHTML = '<input type="radio" name="pago" value="Pago en línea (Bold)">Pagué en la página'; opts.prepend(l); r = l.querySelector("input"); }
+    r.checked = true;
+  }
+  const prod = (q.get("producto") || "").slice(0, 120);
+  if (prod) form.elements.producto.value = prod;
+}catch(e){}
 setMode();
 preview();
 }
