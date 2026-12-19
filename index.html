@@ -495,7 +495,7 @@ function trimInto(el){
       el.src = out.toDataURL("image/jpeg", .9);
     }catch(err){ el.src = src; }
   };
-  im.onerror = () => { el.remove(); };
+  im.onerror = () => { if (im.dataset.fb) return el.remove(); im.dataset.fb = "1"; fotoFB(src).then(v => { if (v) im.src = v; else el.remove(); }); };
   im.src = src;
 }
 function renderAcc(){
@@ -614,12 +614,43 @@ document.addEventListener("keydown", e => {
   else if ((e.key === "ArrowRight" || e.key === "ArrowLeft") && $("#gal")){ e.preventDefault(); galGo(galIdx() + (e.key === "ArrowRight" ? 1 : -1)); }
 });
 
+// Catálogo en vivo: lo publica Retro Zone Control en Firebase. Si no responde, usa la copia guardada en esta página.
+const FB = "https://firestore.googleapis.com/v1/projects/retro-zone-store/databases/(default)/documents/";
+const FBK = "?key=AIzaSyCuSgJT5emwGKrw3pbL9bmO8u78Gw95T0E";
+async function fbGet(path, ms){
+  const c = new AbortController(), t = setTimeout(() => c.abort(), ms || 8000);
+  try{ const r = await fetch(FB + path + FBK, {signal:c.signal}); return r.ok ? await r.json() : null; }
+  catch(e){ return null; } finally{ clearTimeout(t); }
+}
+// Fotos nuevas: si no está el archivo en la web, la trae de Firebase.
+const fbFoto = {};
+function fotoFB(src){
+  const m = /fotos\/([\w-]+)\.jpg$/.exec(src || ""); if (!m) return Promise.resolve(null);
+  return fbFoto[m[1]] = fbFoto[m[1]] || (async () => {
+    for (const [col, f] of [["fotos", "d"], ["thumbs", "t"]]){
+      const d = await fbGet(col + "/" + m[1]);
+      const v = d && d.fields && d.fields[f] && d.fields[f].stringValue; if (v) return v;
+    }
+    return null;
+  })();
+}
+document.addEventListener("error", e => {
+  const el = e.target;
+  if (!el || el.tagName !== "IMG" || el.dataset.fb) return;
+  el.dataset.fb = "1";
+  fotoFB(el.getAttribute("src")).then(v => { if (v) el.src = v; else el.remove(); });
+}, true);
+(async () => {
+let live = null;
+const doc = await fbGet("publico/catalogo", 4000);
+try{ if (doc && doc.fields && doc.fields.json) live = JSON.parse(doc.fields.json.stringValue); }catch(e){ live = null; }
 try{
-  D = JSON.parse($("#catalogo-data").textContent); D.camaras = D.camaras || []; D.config = D.config || {};
+  D = live && live.camaras && live.camaras.length ? live : JSON.parse($("#catalogo-data").textContent); D.camaras = D.camaras || []; D.config = D.config || {};
   D.all = D.camaras.slice(); D.acc = D.camaras.filter(isAcc); D.games = D.camaras.filter(isGame); D.camaras = D.camaras.filter(c => !isAcc(c) && !isGame(c));
   renderStatic(); renderAcc();
   setTimeout(() => { const h = location.hash && document.getElementById(location.hash.slice(1)); if (h) h.scrollIntoView(); }, 60); renderStrip(); renderGrid(); renderQuiz();
 }catch(err){ $("#grid").innerHTML = '<p class="empty">No pudimos cargar las cámaras. Recarga la página o escríbenos por Instagram.</p>'; }
+})();
 }
 </script>
 <script>
