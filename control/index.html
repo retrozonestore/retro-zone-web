@@ -30,6 +30,21 @@
   <script>
     window.addEventListener('flutter-first-frame', function () { var c = document.getElementById('carga'); if (c) c.remove(); });
   </script>
+  <script>
+    // Abre el menú Compartir del teléfono con una imagen (trae "Guardar imagen" para dejarla en Fotos).
+    window.rzShare = async function (bytes, name, mime) {
+      try {
+        var tactil = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
+        if (!tactil || !navigator.canShare) return 'no';
+        var f = new File([bytes], name, { type: mime });
+        if (!navigator.canShare({ files: [f] })) return 'no';
+        await navigator.share({ files: [f] });
+        return 'ok';
+      } catch (e) {
+        return e && e.name === 'AbortError' ? 'cancel' : 'no';
+      }
+    };
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>
