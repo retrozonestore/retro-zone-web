@@ -324,6 +324,8 @@ const nf = new Intl.NumberFormat("es-CO", {maximumFractionDigits:0});
 const money = n => "$" + nf.format(n || 0);
 const CAM = '<svg viewBox="0 0 120 80" aria-hidden="true"><rect x="8" y="18" width="104" height="54" rx="8" fill="none" stroke="currentColor" stroke-width="2.5"/><rect x="20" y="10" width="20" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="60" cy="45" r="17" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="60" cy="45" r="8" fill="none" stroke="currentColor" stroke-width="2.5"/><rect x="88" y="26" width="12" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>';
 const I_WA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 0 1-11.8 7L4 20l1-4.1A8 8 0 1 1 20 12z"/></svg>';
+const I_CARD = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 10h18" stroke="currentColor" stroke-width="1.8"/></svg>';
+const isPago = c => typeof c.pago === "string" && /^https:\/\/checkout\.bold\.co\/[A-Za-z0-9_\/-]+$/.test(c.pago);
 const I_IG = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.6"/></svg>';
 let F = {precio:"", uso:[], estilo:"", tipo:"", desc:false}, CMP = [];
 let cat = "todos";
@@ -536,7 +538,9 @@ function openDrawer(id){
     '<div class="top"><span class="cap">' + esc(c.marca || c.tipo || "") + '</span><button class="x" data-close aria-label="Cerrar">×</button></div><div class="pmedia">' + gal + "</div>" +
     '<div class="db"><div><span class="cap mut">' + esc(c.tipo || "") + '</span><h2 id="d-t">' + esc(c.modelo) + '</h2><div class="pr">' + (off(c) ? '<s class="mut" style="margin-right:8px">' + money(c.antes) + "</s>" : "") + money(c.precio) + (off(c) ? ' <span class="cap">-' + off(c) + "%</span>" : "") + "</div>" + (off(c) ? '<div class="mut" style="font-size:14px;margin-top:2px">Ahorras ' + money(c.antes - c.precio) + "</div>" : "") + "</div>" +
     '<div style="display:grid;gap:8px"><a class="btn w" href="' + esc(waLink(c)) + '" target="_blank" rel="noopener">' + I_WA + "Pedir por WhatsApp</a>" +
+    (isPago(c) ? '<a class="btn o w" href="' + esc(c.pago) + '" target="_blank" rel="noopener" data-pagar="' + esc(c.modelo) + '">' + I_CARD + "Pagar con tarjeta, PSE o Nequi</a>" : "") +
     '<a class="btn o w" href="' + esc(igDM()) + '" target="_blank" rel="noopener" data-copy="' + esc(msgFor(c)) + '">' + I_IG + "Pedir por Instagram</a></div>" +
+    (isPago(c) ? '<p class="mut" style="margin:-8px 0 0;font-size:13px">Pago seguro con Bold. El envío no está incluido: después de pagar llenas tus datos de envío y te confirmamos el valor.</p>' : "") +
     ((c.caract || []).length ? '<div><span class="cap mut">Características</span><ul class="specs" style="margin-top:10px">' + c.caract.map(x => "<li>" + esc(x) + "</li>").join("") + "</ul></div>" : "") +
     ((c.incluye || []).length ? '<div><span class="cap mut">Incluye</span><p class="inc" style="margin-top:8px">' + esc(c.incluye.join(" · ")) + "</p></div>" : "") +
     (c.ig ? '<a class="cap ul" style="justify-self:start" href="' + esc(c.ig) + '" target="_blank" rel="noopener">Ver más fotos y video en Instagram</a>' : "") +
