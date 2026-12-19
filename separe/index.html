@@ -190,6 +190,10 @@ async function fbSend(msg){
   const r = await fetch(u, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({fields:{estado:{stringValue:"pendiente"}, msg:{stringValue:msg}, fecha:{stringValue:new Date().toISOString()}}})});
   if (!r.ok) throw new Error("http " + r.status);
 }
+// Aviso al celular de Retro Zone (app ntfy). Solo dice que llegó algo: sin datos del cliente.
+function avisoCel(){
+  try{ fetch("https://ntfy.sh/retrozone-ym7g56zsjwiy2t", {method:"POST", body:"Llegaron datos nuevos por el formulario. Ábrelos en Retro Zone Control.", headers:{"Title":"Nuevo separe","Tags":"package","Priority":"high"}}).catch(() => {}); }catch(e){}
+}
 async function sendNow(v){
   const btn = form.querySelector("button[type=submit]");
   if (btn.disabled) return;
@@ -197,6 +201,7 @@ async function sendNow(v){
   const msg = message(v);
   try{
     await fbSend(msg);
+    avisoCel();
     const wa = "https://wa.me/" + WA + "?text=" + encodeURIComponent(msg), ig = "https://ig.me/m/" + IG;
     const done = $("#done");
     done.innerHTML = '<div class="done"><h2>¡Listo! Recibimos tu separe 💛</h2><p>Apenas confirmemos tu abono te escribimos por WhatsApp. Tu cámara queda apartada a tu nombre.</p><p style="font-size:14px;margin-top:6px">¿Quieres avisarnos también por chat? Es opcional.</p><a class="btn ghost" id="go-wa" href="' + wa + '" target="_blank" rel="noopener">' + ICON_WA + 'Avisar por WhatsApp</a><a class="btn ghost" id="go-ig" href="' + ig + '" target="_blank" rel="noopener">' + ICON_IG + 'Enviar por Instagram</a><textarea class="copy" id="msg" readonly hidden></textarea></div>';

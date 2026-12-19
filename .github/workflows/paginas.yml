@@ -1,0 +1,25 @@
+# Cada hora: actualiza las páginas de cada producto (Google), sitemap.xml,
+# catalogo-meta.csv (catálogo de WhatsApp) y las fotos, desde el catálogo publicado en Firebase.
+name: Páginas de productos
+on:
+  schedule:
+    - cron: "7 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: paginas
+  cancel-in-progress: false
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generar páginas
+        run: python3 tools/paginas.py
+      - name: Guardar cambios
+        run: |
+          git add -A camaras fotos sitemap.xml robots.txt catalogo-meta.csv
+          if git diff --cached --quiet; then echo "Sin cambios"; exit 0; fi
+          git -c user.name="Retro Zone" -c user.email="retrozonestore@users.noreply.github.com" commit -m "Páginas de productos al día"
+          git push
