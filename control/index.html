@@ -53,6 +53,15 @@
         if (window.Notification && Notification.permission === 'granted') new Notification(titulo, { body: texto, icon: 'icons/Icon-192.png' });
       } catch (e) {}
     };
+    // Lee un archivo de la página: como texto, o como imagen (data:...).
+    window.rzTexto = function (url) {
+      return fetch(url, { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); });
+    };
+    window.rzDataUrl = function (url) {
+      return fetch(url).then(function (r) { if (!r.ok) throw new Error(r.status); return r.blob(); }).then(function (b) {
+        return new Promise(function (ok, no) { var f = new FileReader(); f.onload = function () { ok(f.result); }; f.onerror = no; f.readAsDataURL(b); });
+      });
+    };
     // Número de pendientes en el ícono de la app.
     window.rzNumero = function (n) {
       try {
