@@ -253,7 +253,7 @@ footer{border-top:1px solid var(--line);padding:48px 0 96px}
 
   <section class="sec" id="test">
     <div class="in">
-      <span class="cap mut eb">Test de 30 segundos</span><h2>¿Cuál es para mí?</h2><p class="lead">Tres preguntas y te recomendamos las cámaras que van contigo.</p>
+      <span class="cap mut eb">Test de 1 minuto</span><h2>¿Cuál es para mí?</h2><p class="lead">Seis preguntas rápidas y te decimos cuál de las cámaras que tenemos hoy le queda mejor, a ti o a quien se la vas a regalar.</p>
       <div class="quiz" id="quiz"></div>
     </div>
   </section>
@@ -552,16 +552,70 @@ function openDrawer(id){
 function closeDrawer(){ $("#drawer").innerHTML = ""; document.body.style.overflow = ""; if (last && last.focus) last.focus(); last = null; }
 
 const QS = [
-  {k:"uso", q:"¿Para qué la quieres?", o:[["diario","Fotos del día a día","Amigos, outfits, momentos"],["fiesta","Fiestas y salidas","Fotos con flash, de noche"],["viajes","Viajes y paisajes","Necesito buen zoom"],["video","Grabar videos","Recuerdos y eventos"]]},
-  {k:"estilo", q:"¿Qué estilo de foto te gusta?", o:[["retro","Bien retro, estilo 2000s","Colores y granito de época"],["nitida","Retro pero más nítida","Más megapíxeles y detalle"]]},
-  {k:"presu", q:"¿Cuánto quieres invertir?", o:[[300000,"Hasta $300.000",""],[450000,"Hasta $450.000",""],[9e9,"Lo que valga la que me guste",""]]}
+  {k:"edad", q:"¿Qué edad tiene quien la va a usar?", o:[["nino","Niño o niña","Menos de 13 años"],["teen","Adolescente","13 a 17 años"],["joven","Joven","18 a 30 años"],["adulto","Adulto","30 a 50 años"],["mayor","Más de 50","Papás, abuelos"]]},
+  {k:"uso", q:"¿Qué va a fotografiar más?", o:[["fiesta","Amigos, fiestas y salidas","Fotos con flash, de noche"],["diario","El día a día","Outfits, planes, momentos"],["selfies","Selfies","Fotos de uno mismo o en grupo"],["viajes","Viajes y paisajes","Cosas lejanas, necesito zoom"],["video","Videos","Recuerdos, eventos, vlogs"]]},
+  {k:"look", q:"¿Qué tipo de foto le gusta?", o:[["retro","Bien 2000s","Colores y granito de época"],["nitida","Retro pero nítida","Más detalle y definición"],["impresa","Foto impresa al instante","Para pegar, regalar o guardar"],["igual","Me da igual","Que se vea bonita"]]},
+  {k:"exp", q:"¿Cómo le gusta usar la cámara?", o:[["facil","Apuntar y disparar","Que la cámara haga todo"],["jugar","Experimentar","Probar modos, zoom y ajustes"]]},
+  {k:"tam", q:"¿Qué tamaño prefiere?", o:[["bolsillo","Que quepa en el bolsillo","Para llevarla a todas partes"],["igual","No importa el tamaño","Puede ser más grande si es mejor"]]},
+  {k:"presu", q:"¿Cuánto quiere invertir?", o:[[300000,"Hasta $300.000",""],[400000,"Hasta $400.000",""],[500000,"Hasta $500.000",""],[9e9,"Lo que valga la que mejor le quede",""]]}
 ];
+// Lo que se sabe de cada cámara, leído de sus características reales.
+function rasgos(c){
+  const t = [c.tipo || "", c.modelo || "", (c.caract || []).join(" · "), (c.lcd || []).join(" ")].join(" · ");
+  const num = re => { const m = t.match(re); return m ? parseFloat(m[1].replace(",", ".")) : 0; };
+  const mp = num(/(\d+(?:[.,]\d+)?)\s*(?:megap|MP\b)/i);
+  const zoom = num(/zoom [oó]ptico de (\d+(?:[.,]\d+)?)\s*x/i) || num(/(\d+(?:[.,]\d+)?)\s*X\b/);
+  const pantalla = num(/pantalla[^·]*?(\d(?:[.,]\d)?)\s*(?:”|"|pulg)/i);
+  const instant = /instant/i.test(c.tipo || "");
+  const videocam = /videoc|handycam/i.test(t);
+  const bridge = /bridge/i.test(t) || (!videocam && zoom >= 10);
+  return {
+    mp, zoom, pantalla, instant, videocam, bridge,
+    compacta: !bridge && !videocam,
+    fullhd: /full hd|1080/i.test(t), hd: /720p|hd 720|full hd|1080/i.test(t),
+    selfie: /pantalla frontal|selfie/i.test(t), wifi: /wi-?fi/i.test(t), tactil: /t[aá]ctil/i.test(t),
+    estab: /estabiliz|steadyshot|o\.i\.s|\bis\b/i.test(t), visor: /visor/i.test(t), aa: /\bAA\b/.test(t),
+    manual: /manual|controles/i.test(t), efectos: /efecto|filtro/i.test(t), angular: /gran angular/i.test(t),
+    auto: /autom[aá]tico|smart auto|\(ia\)/i.test(t),
+    retro: instant || (mp > 0 && mp <= 8) || (c.test && c.test.estilo === "retro")
+  };
+}
 function score(c){
-  const t = c.test || {uso:[], estilo:""}; let s = 0;
-  if (t.uso.indexOf(QA.uso) >= 0) s += 3;
-  if (t.estilo === QA.estilo) s += 2;
-  if (c.precio <= QA.presu) s += 2; else if (c.precio <= QA.presu * 1.2) s += .5; else s -= 2;
-  return s;
+  const r = rasgos(c), A = QA, why = [];
+  let s = 0;
+  const add = (n, txt) => { s += n; if (txt && n > 0) why.push([n, txt]); };
+  // Edad
+  if (A.edad === "nino"){ if (r.instant) add(3, "La foto sale impresa al instante: a los niños les encanta"); if (r.aa) add(1, "Usa pilas AA, fáciles de cambiar"); if (r.compacta && !r.manual) add(1, "Muy fácil de usar"); if (c.precio <= 300000) add(1); if (r.bridge || r.videocam) add(-1); }
+  if (A.edad === "teen"){ if (r.selfie) add(3, "Tiene pantalla frontal para selfies"); if (r.instant) add(2, "Fotos impresas para pegar y regalar"); if (r.efectos) add(1, "Trae filtros y efectos creativos"); if (r.retro) add(1, "Ese look 2000s que está de moda"); if (r.bridge) add(-1); }
+  if (A.edad === "joven"){ if (r.retro) add(1, "Look 2000s auténtico"); if (r.selfie) add(1, "Pantalla frontal para selfies"); if (r.efectos) add(1, "Filtros y efectos creativos"); }
+  if (A.edad === "adulto"){ if (r.estab) add(1, "Estabilizador: fotos menos movidas"); if (r.zoom >= 5) add(1); if (r.hd) add(1, "Graba video en HD"); if (r.visor) add(1, "Tiene visor para mirar como en las cámaras de antes"); }
+  if (A.edad === "mayor"){ if (r.pantalla >= 2.7) add(2, "Pantalla grande, fácil de ver"); if (r.visor) add(1, "Tiene visor, como las cámaras de antes"); if (r.aa) add(1, "Usa pilas AA, fáciles de conseguir"); if (r.auto && !r.manual) add(1, "Modo automático: solo apuntar y disparar"); if (r.estab) add(1, "Estabilizador: fotos menos movidas"); }
+  // Uso
+  if (A.uso === "fiesta"){ if (r.compacta) add(2, "Pequeña para llevar a cualquier plan"); if (r.instant) add(2, "Fotos impresas en plena fiesta"); if (r.retro) add(1, "Flash con look de los 2000s"); if (r.selfie) add(1, "Pantalla frontal para fotos en grupo"); if (r.bridge) add(-2); if (r.videocam) add(-3); }
+  if (A.uso === "diario"){ if (r.compacta) add(2, "Compacta para llevarla todos los días"); if (r.retro) add(1, "Look 2000s para tus fotos de siempre"); if (r.efectos) add(1, "Filtros y efectos para jugar"); if (r.bridge) add(-1); if (r.videocam) add(-2); }
+  if (A.uso === "selfies"){ if (r.selfie) add(5, "Pantalla frontal: te ves mientras te tomas la foto"); if (r.angular) add(1, "Gran angular: caben todos en la foto"); if (r.pantalla >= 2.7) add(1); if (r.videocam) add(-3); }
+  if (A.uso === "viajes"){ if (r.zoom >= 10) add(4, "Zoom de " + r.zoom + "x para cosas lejanas"); else if (r.zoom >= 5) add(2, "Zoom de " + r.zoom + "x"); if (r.angular) add(1, "Gran angular para paisajes"); if (r.estab) add(1, "Estabilizador para fotos nítidas"); if (r.wifi) add(1, "Wi-Fi para pasar las fotos al celular"); if (r.instant) add(-2); }
+  if (A.uso === "video"){ if (r.videocam) add(5, "Es una videocámara de verdad"); if (r.fullhd) add(3, "Graba en Full HD"); else if (r.hd) add(1, "Graba en HD 720p"); if (r.estab) add(1, "Estabilizador: videos menos movidos"); if (r.instant) add(-6); else if (!r.hd) add(-1); }
+  // Look
+  if (A.look === "retro"){ if (r.mp > 0 && r.mp <= 8) add(3, "Sensor CCD de " + r.mp + " MP: el look 2000s más auténtico"); else if (r.mp > 0 && r.mp <= 10) add(1, "Look 2000s con buen detalle"); if (c.test && c.test.estilo === "retro") add(1); if (r.instant) add(1); if (r.mp >= 14) add(-1); }
+  if (A.look === "nitida"){ if (r.mp >= 12) add(2, r.mp + " MP: fotos con mucho detalle"); if (r.mp >= 14) add(1); if (r.estab) add(1); if (r.mp > 0 && r.mp <= 6) add(-2); }
+  if (A.look === "impresa"){ if (r.instant) add(6, "La foto sale impresa al momento"); else add(-1); }
+  // Experiencia
+  if (A.exp === "facil"){ if (r.auto) add(1, "Modo automático inteligente"); if (r.instant) add(1); if (r.manual) add(-1); if (r.bridge) add(-1); }
+  if (A.exp === "jugar"){ if (r.manual) add(3, "Controles manuales para experimentar"); if (r.bridge) add(1); if (r.efectos) add(1, "Muchos efectos y modos para probar"); }
+  // Tamaño
+  if (A.tam === "bolsillo"){ if (r.bridge) add(-4); else if (r.videocam) add(-1); else add(1, "Cabe en el bolsillo"); }
+  // Presupuesto
+  if (A.presu < 9e9){ if (c.precio <= A.presu) add(3); else if (c.precio <= A.presu * 1.15) add(-1); else add(-6); }
+  // Lo que la tienda marcó en el inventario (pesa poco)
+  const t = c.test || {};
+  if ((t.uso || []).indexOf(A.uso) >= 0) add(1);
+  why.sort((a, b) => b[0] - a[0]);
+  // Un motivo por tema (no repetir "selfies" dos veces).
+  const tema = x => { const t = [["selfie", /selfie|frontal/i], ["retro", /2000s|CCD/i], ["efectos", /efecto|filtro/i], ["impresa", /impres/i], ["estab", /estabiliz/i], ["pilas", /pilas/i], ["visor", /visor/i], ["auto", /autom/i], ["tam", /bolsillo|compacta|pequeña/i], ["zoom", /zoom/i], ["video", /video|graba/i]].find(([, re]) => re.test(x)); return t ? t[0] : x; };
+  const vistos = new Set(), mot = [];
+  for (const [, x] of why){ const k = tema(x); if (!vistos.has(k)){ vistos.add(k); mot.push(x); } }
+  return {s, why: mot.slice(0, 3)};
 }
 function renderQuiz(){
   const box = $("#quiz");
@@ -572,10 +626,13 @@ function renderQuiz(){
       (qi ? '<button class="cap ul qlink" data-qback>Volver</button>' : "");
     return;
   }
-  const r = D.camaras.map(c => ({c, s:score(c)})).sort((a, b) => b.s - a.s || a.c.precio - b.c.precio);
+  const r = D.camaras.filter(c => !isAcc(c) && !isGame(c)).map(c => Object.assign({c}, score(c))).sort((a, b) => b.s - a.s || a.c.precio - b.c.precio);
   let top = r.filter(x => x.s > 0).slice(0, 3); if (!top.length) top = r.slice(0, 2);
-  box.innerHTML = '<span class="cap mut">Te recomendamos</span><div class="res" style="margin-top:14px">' + top.map((x, i) =>
-    '<div>' + card(x.c, true) + '<p class="why">' + (i === 0 ? "Tu mejor opción · " : "") + esc((x.c.test && x.c.test.nota) || "") + "</p></div>").join("") +
+  const caras = QA.presu < 9e9 && top.length && top.every(x => x.c.precio > QA.presu);
+  box.innerHTML = '<span class="cap mut">Te recomendamos</span>' +
+    (caras ? '<p class="mut" style="text-align:center;font-size:14px">Hoy no tenemos una dentro de ese presupuesto que le quede bien; estas son las más cercanas. Escríbenos y te avisamos cuando llegue una.</p>' : "") +
+    '<div class="res" style="margin-top:14px">' + top.map((x, i) =>
+    '<div>' + card(x.c, true) + '<p class="why">' + (i === 0 ? "<b>Su mejor opción</b><br>" : "") + x.why.map(esc).join("<br>") + "</p></div>").join("") +
     '</div><button class="cap ul qlink" data-qreset>Hacer el test otra vez</button>';
 }
 
