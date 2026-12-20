@@ -6,13 +6,13 @@
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
   <meta name="description" content="Inventario y ventas de Retro Zone Store.">
   <meta name="robots" content="noindex, nofollow">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#2A1155">
 
   <!-- Para instalarla en iPhone y iPad (Safari → Compartir → Agregar a inicio) -->
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Retro Zone">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="icon" type="image/png" href="favicon.png"/>
@@ -20,15 +20,24 @@
   <title>Retro Zone Control</title>
   <link rel="manifest" href="manifest.json">
   <style>
-    html, body { margin: 0; height: 100%; background: #2A1155; }
+    html, body { margin: 0; height: 100%; background: #2A1155; overflow: hidden; }
+    /* La app va solo dentro del área visible del iPhone: sin meterse bajo la hora ni bajo la rayita de abajo. */
+    #app { position: fixed; top: env(safe-area-inset-top); bottom: env(safe-area-inset-bottom);
+      left: env(safe-area-inset-left); right: env(safe-area-inset-right); }
     #carga { position: fixed; inset: 0; display: grid; place-items: center; color: #fff;
       font: 600 15px -apple-system, system-ui, sans-serif; letter-spacing: .08em; }
   </style>
 </head>
 <body>
+  <div id="app"></div>
   <div id="carga">RETRO ZONE · CARGANDO…</div>
   <script>
-    window.addEventListener('flutter-first-frame', function () { var c = document.getElementById('carga'); if (c) c.remove(); });
+    window.addEventListener('flutter-first-frame', function () {
+      var c = document.getElementById('carga'); if (c) c.remove();
+      // La franja de abajo (bajo la rayita del iPhone) toma el color de la barra de pestañas.
+      var oscuro = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches;
+      document.body.style.background = 'linear-gradient(to bottom, #2A1155 0, #2A1155 50%, ' + (oscuro ? '#1C1729' : '#FFFFFF') + ' 50%)';
+    });
   </script>
   <script>
     // Abre el menú Compartir del teléfono con una imagen (trae "Guardar imagen" para dejarla en Fotos).
