@@ -197,6 +197,8 @@ footer{border-top:1px solid var(--line);padding:48px 0 96px}
 .inc{margin:0;color:var(--muted)}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:12px 18px;font-size:14px;z-index:70;max-width:calc(100% - 32px);text-align:center}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.bhead{grid-column:1/-1;margin:14px 0 -20px;padding-bottom:8px;border-bottom:1px solid var(--line);font:600 20px/1.2 Oswald,"Inter Tight",sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--ink)}
+.bhead:first-child{margin-top:0}
 </style>
 </head>
 <body>
@@ -331,7 +333,7 @@ let F = {precio:"", uso:[], estilo:"", tipo:"", desc:false}, CMP = [];
 let cat = "todos";
 const catOf = c => isAcc(c) ? "accesorios" : isGame(c) ? "videojuegos" : "camaras";
 const CATS = [["todos","Todo"],["camaras","Cámaras"],["accesorios","Accesorios"],["videojuegos","Videojuegos"]];
-let D, brand = "Todas", sort = "nuevo", last = null, tt = null, qi = 0, QA = {};
+let D, brand = "Todas", sort = "marca", last = null, tt = null, qi = 0, QA = {};
 
 const ig = () => D.config.instagram || "retrozonestore_";
 const igDM = () => "https://ig.me/m/" + encodeURIComponent(ig());
@@ -373,7 +375,7 @@ function pass(c){
   if (F.tipo && c.tipo !== F.tipo) return false;
   return true;
 }
-const nFil = () => (F.precio ? 1 : 0) + F.uso.length + (F.estilo ? 1 : 0) + (F.tipo ? 1 : 0) + (F.desc ? 1 : 0) + (sort !== "nuevo" ? 1 : 0);
+const nFil = () => (F.precio ? 1 : 0) + F.uso.length + (F.estilo ? 1 : 0) + (F.tipo ? 1 : 0) + (F.desc ? 1 : 0) + (sort !== "marca" ? 1 : 0);
 function chipGroup(title, items, isOn, act){
   return '<div class="fg"><h3>' + esc(title) + '</h3><div class="chips">' + items.map(x => '<button data-f="' + act + '" data-v="' + esc(x[0]) + '" aria-pressed="' + isOn(x[0]) + '">' + esc(x[1]) + "</button>").join("") + "</div></div>";
 }
@@ -382,7 +384,7 @@ function filterPanel(){
   const hasOff = D.camaras.some(c => off(c));
   const count = D.all.filter(pass).length;
   return '<div class="top"><span class="cap">Filtrar y ordenar</span><button class="x" data-close aria-label="Cerrar">×</button></div><div class="fp">' +
-    chipGroup("Ordenar", [["nuevo","Destacadas"],["asc","Menor precio"],["desc","Mayor precio"]], v => sort === v, "sort") +
+    chipGroup("Ordenar", [["marca","Por marca"],["nuevo","Más recientes"],["asc","Menor precio"],["desc","Mayor precio"]], v => sort === v, "sort") +
     (hasOff ? chipGroup("Ofertas", [["1","Solo en descuento"]], () => F.desc, "desc") : "") +
     chipGroup("Precio", RANGOS.map(r => [r[0], r[1]]), v => F.precio === v, "precio") +
     chipGroup("Ideal para", USOS, v => F.uso.indexOf(v) >= 0, "uso") +
@@ -402,7 +404,7 @@ function setFilter(act, v){
   else if (act === "estilo") F.estilo = F.estilo === v ? "" : v;
   else if (act === "tipo") F.tipo = F.tipo === v ? "" : v;
   else if (act === "uso"){ const i = F.uso.indexOf(v); if (i >= 0) F.uso.splice(i, 1); else F.uso.push(v); }
-  else if (act === "clear"){ F = {precio:"", uso:[], estilo:"", tipo:"", desc:false}; sort = "nuevo"; brand = "Todas"; }
+  else if (act === "clear"){ F = {precio:"", uso:[], estilo:"", tipo:"", desc:false}; sort = "marca"; brand = "Todas"; }
   renderGrid();
   const fp = $("#fpanel"); if (fp){ const sc = fp.scrollTop; fp.innerHTML = filterPanel(); fp.scrollTop = sc; }
 }
@@ -456,7 +458,11 @@ function renderGrid(){
   let list = D.all.filter(pass);
   if (sort === "asc") list = list.slice().sort((a, b) => a.precio - b.precio);
   if (sort === "desc") list = list.slice().sort((a, b) => b.precio - a.precio);
-  $("#grid").innerHTML = list.length ? list.map(c => card(c, catOf(c) !== "camaras")).join("") : '<p class="empty">Por ahora no hay productos aquí. Escríbenos y te avisamos cuando lleguen nuevos.</p>';
+  const RK = {camaras:0, videojuegos:1, accesorios:2}, grp = c => catOf(c) === "camaras" ? (c.marca || "Otras marcas") : catOf(c) === "videojuegos" ? "Videojuegos y consolas" : "Accesorios";
+  if (sort === "marca") list = list.slice().sort((a, b) => (RK[catOf(a)] - RK[catOf(b)]) || grp(a).localeCompare(grp(b), "es") || String(a.modelo).localeCompare(String(b.modelo), "es", {numeric:true}));
+  let prevG = null;
+  const withHeads = c => { let h = ""; if (sort === "marca"){ const g = grp(c); if (g !== prevG){ prevG = g; h = '<h3 class="bhead">' + esc(g) + "</h3>"; } } return h + card(c, catOf(c) !== "camaras"); };
+  $("#grid").innerHTML = list.length ? list.map(withHeads).join("") : '<p class="empty">Por ahora no hay productos aquí. Escríbenos y te avisamos cuando lleguen nuevos.</p>';
   const inCat = D.all.filter(c => cat === "todos" || catOf(c) === cat);
   const brands = cat === "camaras" ? ["Todas"].concat([...new Set(inCat.map(c => c.marca).filter(Boolean))].sort()) : [];
   $("#ttl").textContent = list.length + (list.length === 1 ? " producto" : " productos");
