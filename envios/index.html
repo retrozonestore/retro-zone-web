@@ -238,9 +238,8 @@ async function sendNow(v){
   try{
     await fbSend(msg);
     avisoCel();
-    const wa = "https://wa.me/" + WA + "?text=" + encodeURIComponent(msg), ig = "https://ig.me/m/" + IG;
     const done = $("#done");
-    done.innerHTML = '<div class="done"><h2>¡Listo! Recibimos tus datos 💛</h2><p>Te escribimos por WhatsApp cuando despachemos tu pedido, con tu número de guía.</p><p style="font-size:14px;margin-top:6px">¿Quieres avisarnos también por chat? Es opcional.</p><a class="btn ghost" id="go-wa" href="' + wa + '" target="_blank" rel="noopener">' + ICON_WA + 'Avisar por WhatsApp</a><a class="btn ghost" id="go-ig" href="' + ig + '" target="_blank" rel="noopener">' + ICON_IG + 'Enviar por Instagram</a><textarea class="copy" id="msg" readonly hidden></textarea></div>';
+    done.innerHTML = '<div class="done"><h2>¡Listo! Recibimos tus datos 💛</h2><p>Te escribimos por WhatsApp cuando despachemos tu pedido, con tu número de guía.</p><textarea class="copy" id="msg" readonly hidden></textarea></div>';
     $("#msg").value = msg;
     form.hidden = true; done.hidden = false;
     done.scrollIntoView({behavior:"auto", block:"start"});
@@ -252,16 +251,10 @@ async function sendNow(v){
 }
 function showDone(v){
   const msg = message(v);
-  const wa = "https://wa.me/" + WA + "?text=" + encodeURIComponent(msg);
-  const ig = "https://ig.me/m/" + IG;
   const done = $("#done");
   done.innerHTML =
-    '<div class="done"><h2>No se pudo enviar todavía</h2><p id="gf-txt">Revisa tu conexión a internet y toca Reintentar. Si sigue sin funcionar, mándanos el mensaje por WhatsApp o Instagram.</p>' +
+    '<div class="done"><h2>No se pudo enviar todavía</h2><p id="gf-txt">Revisa tu conexión a internet y toca Reintentar. Si sigue sin funcionar, copia el mensaje y mándanoslo por chat.</p>' +
     '<button class="btn" type="button" id="retry">Reintentar</button>' +
-    '<p style="font-size:14px;margin-top:6px">O mándanoslo por chat:</p>' +
-    '<a class="btn ghost" id="go-wa" href="' + wa + '" target="_blank" rel="noopener">' + ICON_WA + 'Avisar por WhatsApp</a>' +
-    '<a class="btn ghost" id="go-ig" href="' + ig + '" target="_blank" rel="noopener">' + ICON_IG + 'Enviar por Instagram</a>' +
-    '<p style="font-size:14px">Por Instagram: copiamos el mensaje al tocar el botón; pégalo en el chat con @' + IG + '.</p>' +
     '<label class="f" for="msg"><span>Tu mensaje</span><textarea class="copy" id="msg" readonly></textarea></label>' +
     '<button class="btn ghost" type="button" id="copy">Copiar mensaje</button>' +
     '<button class="btn ghost" type="button" id="edit">Corregir mis datos</button></div>';
@@ -300,7 +293,6 @@ form.addEventListener("submit", e => {
 });
 document.addEventListener("click", e => {
   if (e.target.closest("#retry")){ $("#done").hidden = true; form.hidden = false; sendNow(vals()); }
-  if (e.target.closest("#go-ig")) copy($("#msg").value, "Mensaje copiado: pégalo en el chat de Instagram");
   if (e.target.closest("#copy")) copy($("#msg").value, "Mensaje copiado");
   if (e.target.closest("#edit")){ $("#done").hidden = true; form.hidden = false; form.elements.nombre.focus(); }
 });
