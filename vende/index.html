@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vende tu cámara · Retro Zone Store</title>
+<link rel="icon" type="image/png" href="../icon.png">
+<meta name="description" content="¿Tienes una cámara digital que ya no usas? Véndesela a Retro Zone o úsala como parte de pago.">
+<meta property="og:title" content="Vende tu cámara · Retro Zone Store">
+<meta property="og:description" content="¿Tienes una cámara digital que ya no usas? Véndesela a Retro Zone o úsala como parte de pago.">
+<meta property="og:image" content="https://retrozonestoree.com/thumb.png">
+<meta name="theme-color" content="#2A1155">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600&family=Oswald:wght@500;600&display=swap">
+<style>
+/* VOICE: cálida y clara, de tienda pequeña que cuida cada pedido.
+   IDEA: la etiqueta de envío pegada en la caja; el formulario se llena como un rótulo.
+   PICTURE: el propio formulario, en una columna.
+   COLOUR and TYPE: magenta Retro Zone sobre blanco, morado profundo de pantalla LCD; Archivo + Inter.
+   LAYOUT: una columna tranquila; en pantallas anchas el rótulo vivo queda al lado, en celular debajo. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#F6F4FA,#120E1C);--card:light-dark(#FFFFFF,#1C1729);--ink:light-dark(#2A1155,#EEE9F7);
+  --muted:light-dark(#625B78,#A69FBA);--line:light-dark(#DDD7EA,#342C48);--field:light-dark(#F8F6FC,#241E33);
+  --accent:light-dark(#4A1F9E,#B9A2F5);--on-accent:light-dark(#FFFFFF,#120E1C);--soft:light-dark(#ECE6F8,#2E2547);
+  --lcd:light-dark(#2A1155,#1A0B38);--lcd-ink:light-dark(#E4DAFB,#D6C8FA);--err:light-dark(#B3303F,#FF8F9C)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;
+  padding:env(safe-area-inset-top,0px) max(16px,env(safe-area-inset-right,0px)) calc(32px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+h1,h2{font-family:Archivo,system-ui,sans-serif;margin:0;line-height:1.05;text-wrap:balance}
+.wrap{max-width:680px;margin:0 auto}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 0}
+.logo{display:grid;line-height:1;color:var(--ink)}
+.logo b{font-family:Oswald,Archivo,sans-serif;font-weight:600;font-size:25px;letter-spacing:.02em}
+.logo small{font-size:9px;letter-spacing:.45em;font-weight:500;margin-top:4px}
+.logo i{width:12px;height:12px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px var(--soft)}
+.intro{padding:8px 0 22px;max-width:620px}
+.intro h1{font-size:clamp(32px,7vw,46px);font-weight:800}
+.intro p{color:var(--muted);margin:10px 0 0}
+.intro p.viaje{color:var(--ink);background:var(--soft);border-radius:14px;padding:12px 14px;margin-top:14px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;align-items:start}
+
+form{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:clamp(18px,3vw,28px)}
+fieldset{border:0;margin:0 0 6px;padding:0}
+legend{font-family:Archivo,system-ui,sans-serif;font-weight:800;font-size:20px;padding:0;margin:0 0 12px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+@media(max-width:520px){.row2{grid-template-columns:minmax(0,1fr)}}
+label.f{display:block;margin:0 0 14px}
+label.f>span{display:block;font-size:14px;font-weight:600;margin-bottom:6px}
+label.f>span em{font-style:normal;color:var(--muted);font-weight:400}
+input[type=text],input[type=tel],select,textarea.f{width:100%;min-height:48px;font:inherit;font-size:16px;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+input:focus-visible,button:focus-visible,a:focus-visible,.opt:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+input[aria-invalid=true]{border-color:var(--err)}
+.hint{display:block;font-size:13px;color:var(--err);margin-top:5px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:0 0 18px}
+.opt{position:relative;display:flex;align-items:center;gap:10px;min-height:52px;padding:10px 14px;border:1px solid var(--line);border-radius:14px;background:var(--field);cursor:pointer;font-weight:500}
+.opt input{width:20px;height:20px;accent-color:var(--accent);margin:0;flex:none}
+.opt:has(input:checked){border-color:var(--accent);background:var(--soft)}
+.q{font-size:14px;font-weight:600;margin:4px 0 8px}
+.q.bad{color:var(--err)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 20px;border-radius:14px;border:1px solid var(--accent);background:var(--accent);color:var(--on-accent);font:600 16px Inter,system-ui,sans-serif;text-decoration:none;cursor:pointer;width:100%}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.privacy{font-size:13px;color:var(--muted);margin:12px 0 0}
+.label{background:var(--lcd);color:var(--lcd-ink);border-radius:22px;padding:22px}
+.label .t{font-size:13px;opacity:.75;margin:0 0 4px}
+.label h2{color:#fff;font-size:26px;font-weight:800;overflow-wrap:anywhere}
+.label dl{margin:16px 0 0;display:grid;gap:10px}
+.label dt{font-size:13px;opacity:.7}
+.label dd{margin:0;color:#fff;font-weight:500;overflow-wrap:anywhere}
+.label dd.empty{opacity:.35;font-weight:400}
+.label .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
+.label .tags span{border:1px solid color-mix(in srgb,var(--lcd-ink) 40%,transparent);border-radius:999px;padding:4px 11px;font-size:13px}
+.done{display:grid;gap:10px;margin-top:16px}
+.done h2{font-size:26px}
+.done p{margin:0;color:var(--muted)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:11px 16px;border-radius:14px;font-size:14px;max-width:calc(100% - 32px);text-align:center;z-index:9}
+textarea.copy{width:100%;min-height:200px;font:14px/1.5 ui-monospace,Menlo,monospace;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:12px;padding:12px}
+@media(prefers-reduced-motion:no-preference){.label dd{transition:opacity .2s}}
+textarea.f{min-height:90px;resize:vertical;font:inherit;font-size:16px;line-height:1.5}
+.opts.check .opt input{border-radius:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><a class="logo" href="../" aria-label="Retro Zone Store, inicio" style="text-decoration:none"><b>RETRO ZONE</b><small>STORE</small></a><span class="privacy" style="margin:0">@retrozonestore_</span></header>
+  <section class="intro">
+    <h1>Vende tu cámara</h1>
+    <p class="viaje">¿Tienes una cámara digital, una videocámara o una consola que ya no usas? Te la compramos o la recibimos como parte de pago de otra cámara de la tienda.</p>
+    <p>Cuéntanos cómo es. Revisamos tus datos y te escribimos por WhatsApp para pedirte fotos y darte una oferta. Llenar esto no te compromete a nada.</p>
+  </section>
+
+  <div class="grid">
+    <div id="main">
+      <form id="form" novalidate>
+        <fieldset>
+          <legend>Tus datos</legend>
+          <label class="f" for="nombre"><span>Nombre completo</span><input id="nombre" name="nombre" type="text" autocomplete="name" required></label>
+          <div class="row2">
+            <label class="f" for="celular"><span>Celular (WhatsApp)</span><input id="celular" name="celular" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="300 123 4567" required></label>
+            <label class="f" for="ciudad"><span>Ciudad</span><input id="ciudad" name="ciudad" type="text" autocomplete="address-level2" placeholder="Ej. Medellín" required></label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Tu cámara</legend>
+          <label class="f" for="producto"><span>Marca y modelo <em>(como aparece en la cámara)</em></span><input id="producto" name="producto" type="text" placeholder="Ej. Sony Cyber-shot DSC-W320" required></label>
+          <p class="q" id="q-estado">¿Cómo está?</p>
+          <div class="opts" role="radiogroup" aria-labelledby="q-estado">
+            <label class="opt"><input type="radio" name="estado" value="Funciona perfecto">Funciona perfecto</label>
+            <label class="opt"><input type="radio" name="estado" value="Funciona con detalles">Funciona, con detalles</label>
+            <label class="opt"><input type="radio" name="estado" value="No funciona o no sé">No funciona o no sé</label>
+          </div>
+          <p class="q">¿Qué tiene? <em style="font-weight:400;color:var(--muted)">(marca todo lo que aplique)</em></p>
+          <div class="opts check">
+            <label class="opt"><input type="checkbox" name="incluye" value="Batería">Batería</label>
+            <label class="opt"><input type="checkbox" name="incluye" value="Cargador">Cargador</label>
+            <label class="opt"><input type="checkbox" name="incluye" value="Memoria">Memoria</label>
+            <label class="opt"><input type="checkbox" name="incluye" value="Estuche o caja">Estuche o caja</label>
+          </div>
+          <label class="f" for="detalles"><span>Detalles <em>(opcional: rayones, golpes, qué falla…)</em></span><textarea class="f" id="detalles" name="detalles" maxlength="400"></textarea></label>
+          <label class="f" for="precio"><span>¿Cuánto esperas recibir? <em>(opcional)</em></span><input id="precio" name="precio" type="text" inputmode="numeric" autocomplete="off" placeholder="$ 150.000"></label>
+          <p class="q" id="q-quiere">¿Qué prefieres?</p>
+          <div class="opts" role="radiogroup" aria-labelledby="q-quiere">
+            <label class="opt"><input type="radio" name="quiere" value="Venderla">Venderla</label>
+            <label class="opt"><input type="radio" name="quiere" value="Parte de pago">Darla como parte de pago</label>
+            <label class="opt"><input type="radio" name="quiere" value="Cualquiera">Cualquiera de las dos</label>
+          </div>
+        </fieldset>
+        <button class="btn" type="submit">Enviar mi cámara</button>
+        <p class="privacy">Tus datos no se guardan en esta página: se envían directo a Retro Zone y solo los usamos para responderte sobre tu cámara.</p>
+      </form>
+      <div id="done" hidden></div>
+    </div>
+  </div>
+</div>
+<div id="toast" class="toast" role="status" hidden></div>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const form = $("#form");
+const FIELDS = ["nombre","celular","ciudad","producto","detalles","precio"];
+const REQ = {nombre:"Escribe tu nombre completo.", celular:"Escribe un celular de 10 dígitos.", ciudad:"Escribe tu ciudad.", producto:"Escribe la marca y el modelo."};
+const nf = new Intl.NumberFormat("es-CO", {maximumFractionDigits:0});
+let tt = null;
+
+function vals(){
+  const v = {};
+  FIELDS.forEach(k => v[k] = form.elements[k].value.trim().replace(/\s+/g, " "));
+  v.celular = v.celular.replace(/[^\d]/g, "");
+  v.precio = v.precio.replace(/[^\d]/g, "");
+  v.estado = (form.querySelector("input[name=estado]:checked") || {}).value || "";
+  v.quiere = (form.querySelector("input[name=quiere]:checked") || {}).value || "";
+  v.incluye = [...form.querySelectorAll("input[name=incluye]:checked")].map(x => x.value);
+  return v;
+}
+// El mensaje empieza con "QUIERE VENDER" para que Retro Zone Control lo reconozca.
+function message(v){
+  const L = ["QUIERE VENDER · RETRO ZONE", "Nombre: " + v.nombre, "Celular: " + v.celular, "Ciudad: " + v.ciudad, "Producto: " + v.producto, "Estado: " + v.estado];
+  L.push("Tiene: " + (v.incluye.length ? v.incluye.join(", ") : "Solo la cámara"));
+  if (v.detalles) L.push("Detalles: " + v.detalles);
+  if (+v.precio) L.push("Espera: $" + nf.format(+v.precio));
+  L.push("Prefiere: " + v.quiere);
+  return L.join("\n").slice(0, 1900);
+}
+function toast(m){ const t = $("#toast"); t.textContent = m; t.hidden = false; clearTimeout(tt); tt = setTimeout(() => t.hidden = true, 3500); }
+function setErr(el, msg){
+  const lab = el.closest("label"); let h = lab.querySelector(".hint");
+  if (msg){ el.setAttribute("aria-invalid", "true"); if (!h){ h = document.createElement("span"); h.className = "hint"; lab.append(h); } h.textContent = msg; }
+  else { el.removeAttribute("aria-invalid"); if (h) h.remove(); }
+}
+function validate(v){
+  let first = null;
+  Object.keys(REQ).forEach(k => {
+    const el = form.elements[k];
+    let bad = !v[k];
+    if (k === "celular" && v.celular && !/^3\d{9}$/.test(v.celular.replace(/^57/, ""))) bad = true;
+    setErr(el, bad ? REQ[k] : "");
+    if (bad && !first) first = el;
+  });
+  for (const q of ["estado", "quiere"]){
+    $("#q-" + q).classList.toggle("bad", !v[q]);
+    if (!first && !v[q]) first = form.querySelector("input[name=" + q + "]");
+  }
+  return first;
+}
+async function fbSend(msg){
+  // Guarda el mensaje en la bandeja de Firebase (Retro Zone Control lo recibe al instante).
+  const u = "https://firestore.googleapis.com/v1/projects/retro-zone-store/databases/(default)/documents/bandeja?key=AIzaSyCuSgJT5emwGKrw3pbL9bmO8u78Gw95T0E";
+  const r = await fetch(u, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({fields:{estado:{stringValue:"pendiente"}, msg:{stringValue:msg}, fecha:{stringValue:new Date().toISOString()}}})});
+  if (!r.ok) throw new Error("http " + r.status);
+}
+// Aviso al celular de Retro Zone (app ntfy). Solo dice que llegó algo: sin datos del cliente.
+function avisoCel(){
+  try{ fetch("https://ntfy.sh/retrozone-ym7g56zsjwiy2t", {method:"POST", body:"Alguien quiere venderte una cámara. Ábrelo en Retro Zone Control.", headers:{"Title":"Te quieren vender una cámara","Tags":"camera","Priority":"default"}}).catch(() => {}); }catch(e){}
+}
+async function sendNow(v){
+  const btn = form.querySelector("button[type=submit]");
+  if (btn.disabled) return;
+  btn.disabled = true; const label = btn.textContent; btn.textContent = "Enviando…";
+  try{
+    await fbSend(message(v));
+    avisoCel();
+    const done = $("#done");
+    done.innerHTML = '<div class="done"><h2>¡Listo! Recibimos tu cámara 💛</h2><p>La revisamos y te escribimos por WhatsApp para pedirte fotos y darte una oferta.</p><a class="btn ghost" href="../">Ver las cámaras de la tienda</a></div>';
+    form.hidden = true; done.hidden = false;
+    done.scrollIntoView({behavior:"auto", block:"start"});
+    try{ localStorage.removeItem("rz-vende"); }catch(e){}
+    if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({path: "formulario enviado: vende", title: "Formulario enviado", event: true});
+  }catch(e){
+    toast("No se pudo enviar. Revisa tu conexión a internet y vuelve a tocar Enviar.");
+  }
+  btn.disabled = false; btn.textContent = label;
+}
+function guardar(){
+  try{ const d = {}; FIELDS.forEach(k => d[k] = form.elements[k].value); localStorage.setItem("rz-vende", JSON.stringify(d)); }catch(e){}
+}
+form.addEventListener("input", e => {
+  const el = e.target;
+  if (el.name === "precio"){ const n = el.value.replace(/[^\d]/g, ""); el.value = n ? "$ " + nf.format(+n) : ""; }
+  if (el.getAttribute("aria-invalid") === "true" && el.value.trim()) setErr(el, "");
+  guardar();
+});
+form.addEventListener("change", e => { if (e.target.name === "estado" || e.target.name === "quiere") $("#q-" + e.target.name).classList.remove("bad"); });
+form.addEventListener("submit", e => {
+  e.preventDefault();
+  const v = vals(), bad = validate(v);
+  if (bad){ bad.focus(); toast("Revisa los campos marcados."); return; }
+  sendNow(v);
+});
+try{ const d = JSON.parse(localStorage.getItem("rz-vende") || "{}"); FIELDS.forEach(k => { if (d[k]) form.elements[k].value = d[k]; }); }catch(e){}
+}
+</script>
+<script data-goatcounter="https://retrozonestoree.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
