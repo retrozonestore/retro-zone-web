@@ -20,24 +20,26 @@
   <title>Retro Zone Control</title>
   <link rel="manifest" href="manifest.json">
   <style>
-    html, body { margin: 0; height: 100%; background: #2A1155; overflow: hidden; }
-    /* La app va solo dentro del área visible del iPhone: sin meterse bajo la hora ni bajo la rayita de abajo. */
-    #app { position: fixed; top: env(safe-area-inset-top); bottom: env(safe-area-inset-bottom);
-      left: env(safe-area-inset-left); right: env(safe-area-inset-right); }
+    html, body { margin: 0; height: 100%; background: #2A1155; }
+    /* Sirve para medir la zona de la hora y la rayita de abajo del iPhone (la app deja ese espacio libre). */
+    #bordes { position: fixed; visibility: hidden; pointer-events: none; top: 0; left: 0; width: 0; height: 0;
+      padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); }
     #carga { position: fixed; inset: 0; display: grid; place-items: center; color: #fff;
       font: 600 15px -apple-system, system-ui, sans-serif; letter-spacing: .08em; }
   </style>
 </head>
 <body>
-  <div id="app"></div>
+  <div id="bordes"></div>
   <div id="carga">RETRO ZONE · CARGANDO…</div>
   <script>
     window.addEventListener('flutter-first-frame', function () {
       var c = document.getElementById('carga'); if (c) c.remove();
-      // La franja de abajo (bajo la rayita del iPhone) toma el color de la barra de pestañas.
-      var oscuro = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches;
-      document.body.style.background = 'linear-gradient(to bottom, #2A1155 0, #2A1155 50%, ' + (oscuro ? '#1C1729' : '#FFFFFF') + ' 50%)';
     });
+    // Alto de la zona de la hora (arriba) y de la rayita (abajo) en el iPhone; en la Mac es 0.
+    window.rzBordes = function () {
+      var b = document.getElementById('bordes'), cs = b && getComputedStyle(b);
+      return cs ? (parseFloat(cs.paddingTop) || 0) + ',' + (parseFloat(cs.paddingBottom) || 0) : '0,0';
+    };
   </script>
   <script>
     // Abre el menú Compartir del teléfono con una imagen (trae "Guardar imagen" para dejarla en Fotos).
