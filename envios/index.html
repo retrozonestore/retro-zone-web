@@ -102,6 +102,7 @@ textarea.copy{width:100%;min-height:200px;font:14px/1.5 ui-monospace,Menlo,monos
           <legend>¿Cómo te lo entregamos?</legend>
           <div class="opts" role="radiogroup" aria-label="Forma de entrega">
             <label class="opt"><input type="radio" name="entrega" value="envio" checked>Envío a mi dirección</label>
+            <label class="opt"><input type="radio" name="entrega" value="oficina">Recoger en una oficina</label>
             <label class="opt"><input type="radio" name="entrega" value="persona">Nos encontramos en persona</label>
           </div>
           <div id="persobox" hidden>
@@ -109,12 +110,13 @@ textarea.copy{width:100%;min-height:200px;font:14px/1.5 ui-monospace,Menlo,monos
             <label class="f" for="punto"><span>¿Dónde te queda bien encontrarnos? <em>(opcional)</em></span><input id="punto" name="punto" type="text" placeholder="Ej. una estación del metro, un centro comercial o tu barrio"></label>
           </div>
           <div id="dirbox">
+          <p class="privacy" id="ofi-txt" style="margin:-6px 0 14px" hidden>Tu pedido llega a la oficina de Interrapidísimo que escojas. Para reclamarlo, lleva tu cédula.</p>
           <div class="row2">
             <label class="f" for="ciudad"><span>Ciudad o municipio</span><input id="ciudad" name="ciudad" type="text" autocomplete="address-level2" required></label>
             <label class="f" for="depto"><span>Departamento</span><input id="depto" name="depto" type="text" autocomplete="address-level1" required></label>
           </div>
-          <label class="f" for="direccion"><span>Dirección</span><input id="direccion" name="direccion" type="text" autocomplete="street-address" placeholder="Calle 10 # 20-30, apto 401" required></label>
-          <label class="f" for="barrio"><span>Barrio o indicaciones <em>(opcional)</em></span><input id="barrio" name="barrio" type="text" placeholder="Barrio, conjunto, torre, punto de referencia"></label>
+          <label class="f" for="direccion"><span id="dir-lab">Dirección</span><input id="direccion" name="direccion" type="text" autocomplete="street-address" placeholder="Calle 10 # 20-30, apto 401" required></label>
+          <label class="f" for="barrio"><span><span id="bar-lab">Barrio o indicaciones</span> <em>(opcional)</em></span><input id="barrio" name="barrio" type="text" placeholder="Barrio, conjunto, torre, punto de referencia"></label>
           </div>
         </fieldset>
         <fieldset>
@@ -174,6 +176,7 @@ function message(v){
     L.push("Entrega: En persona (nos encontramos)");
     if (v.punto) L.push("Punto de encuentro: " + v.punto);
   } else {
+    if (v.entrega === "oficina") L.push("Entrega: Recoge en oficina de Interrapidísimo");
     L.push("Ciudad: " + v.ciudad, "Departamento: " + v.depto, "Dirección: " + v.direccion);
     if (v.barrio) L.push("Barrio / indicaciones: " + v.barrio);
   }
@@ -211,7 +214,7 @@ function validate(v){
     let bad = !v[k];
     if (k === "celular" && v.celular && !/^3\d{9}$/.test(v.celular.replace(/^57/, ""))) bad = true;
     if (k === "cedula" && v.cedula && v.cedula.length < 5) bad = true;
-    setErr(el, bad ? REQ[k] : "");
+    setErr(el, bad ? (k === "direccion" && v.entrega === "oficina" ? "Escribe en qué oficina quieres recoger." : REQ[k]) : "");
     if (bad && !first) first = el;
   });
   $("#q-canal").classList.toggle("bad", !v.canal);
@@ -269,6 +272,13 @@ async function copy(text, okMsg){
 
 function setMode(){
   const persona = (form.querySelector("input[name=entrega]:checked") || {}).value === "persona";
+  const oficina = (form.querySelector("input[name=entrega]:checked") || {}).value === "oficina";
+  $("#ofi-txt").hidden = !oficina;
+  $("#dir-lab").textContent = oficina ? "¿En qué oficina quieres recoger?" : "Dirección";
+  form.elements.direccion.placeholder = oficina ? "Nombre o dirección de la oficina" : "Calle 10 # 20-30, apto 401";
+  form.elements.direccion.autocomplete = oficina ? "off" : "street-address";
+  $("#bar-lab").textContent = oficina ? "Indicaciones" : "Barrio o indicaciones";
+  form.elements.barrio.placeholder = oficina ? "Algo que debamos saber" : "Barrio, conjunto, torre, punto de referencia";
   $("#dirbox").hidden = persona;
   $("#persobox").hidden = !persona;
   $("#ced-opt").hidden = !persona;
