@@ -149,6 +149,14 @@ body .flt button{text-transform:uppercase;letter-spacing:.08em;font-size:12px;fo
 .res{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:14px;margin-top:14px}
 .res .why{font-size:13px;color:var(--muted);margin:6px 0 0;text-align:center}
 
+.parc{justify-content:center;max-width:640px;margin:12px auto 0}
+.parc:empty{display:none}
+.parl{text-align:center;margin:22px 0 0;font-size:14px}
+#par-res:not(:empty){margin-top:34px;scroll-margin-top:120px}
+#par-res .qq{margin-bottom:6px}
+#par-res .res{display:flex;flex-wrap:wrap;justify-content:center;gap:22px 14px}
+#par-res .res>div{flex:0 0 min(200px,calc(50% - 7px))}
+
 .cta{display:flex;flex-wrap:wrap;gap:10px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 24px;background:var(--ink);color:var(--bg);font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:600;border:1px solid var(--ink)}
 .btn.o{background:transparent;color:var(--ink)}
@@ -209,7 +217,7 @@ footer{border-top:1px solid var(--line);padding:48px 0 96px}
     <a class="logo" href="#inicio" aria-label="Retro Zone Store, inicio"><span class="lw">RETRO ZONE</span><span class="ls">STORE</span></a>
     <a class="cap side-r" id="h-wa" href="#" target="_blank" rel="noopener">Escríbenos</a>
   </div>
-  <nav class="in navc cap" aria-label="Secciones"><a href="#camaras" data-cat="todos">Tienda</a><a href="#camaras" data-cat="camaras">Cámaras</a><a href="#camaras" data-cat="accesorios" class="accl" hidden>Accesorios</a><a href="#camaras" data-cat="videojuegos" class="gml" hidden>Videojuegos</a><a href="#test">¿Cuál es para mí?</a><a href="#comprar">Cómo comprar</a><a href="#pagos">Pagos y envíos</a><a href="#rastrea">Rastrea tu envío</a></nav>
+  <nav class="in navc cap" aria-label="Secciones"><a href="#camaras" data-cat="todos">Tienda</a><a href="#camaras" data-cat="camaras">Cámaras</a><a href="#camaras" data-cat="accesorios" class="accl" hidden>Accesorios</a><a href="#camaras" data-cat="videojuegos" class="gml" hidden>Videojuegos</a><a href="#test">¿Cuál es para mí?</a><a href="#busco">Busca una parecida</a><a href="#comprar">Cómo comprar</a><a href="#pagos">Pagos y envíos</a><a href="#rastrea">Rastrea tu envío</a></nav>
 </header>
 
 <main id="inicio">
@@ -245,11 +253,15 @@ footer{border-top:1px solid var(--line);padding:48px 0 96px}
     </div>
   </section>
 
-  <section class="sec" id="busco" aria-label="Lista de espera">
-    <div class="in" style="display:grid;justify-items:center;text-align:center;gap:14px">
-      <span class="cap mut eb">Lista de espera</span><h2>¿Buscas una cámara que no está?</h2>
-      <p class="lead" style="margin-bottom:6px">Cuéntanos cuál quieres (marca, color o presupuesto) y te avisamos apenas nos llegue una parecida.</p>
-      <a class="btn" id="busco-wa" href="#" target="_blank" rel="noopener">Avísame cuando llegue</a>
+  <section class="sec" id="busco" aria-label="Buscar una cámara parecida">
+    <div class="in">
+      <span class="cap mut eb">¿No está la que quieres?</span><h2>Encuentra una parecida</h2>
+      <p class="lead" style="margin-bottom:22px">Escribe la cámara que buscas y te mostramos cuáles de las que tenemos hoy se le parecen más.</p>
+      <form class="track" id="par" novalidate><input id="par-q" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search" maxlength="60" placeholder="Ej. Canon G7 X" aria-label="Qué cámara buscas"><button class="btn" type="submit">Ver parecidas</button></form>
+      <div class="chips parc" id="par-sug" role="group" aria-label="Modelos sugeridos"></div>
+      <p class="mut parl">¿No sabes el modelo? Escoge cómo es:</p>
+      <div class="chips parc" id="par-tipos" role="group" aria-label="Cómo es la cámara que buscas"></div>
+      <div class="quiz" id="par-res" aria-live="polite"></div>
     </div>
   </section>
 
@@ -315,7 +327,7 @@ footer{border-top:1px solid var(--line);padding:48px 0 96px}
   <div class="in">
     <div class="fcols">
       <div><h4 class="cap">Retro Zone</h4><span>Cámaras digitales retro, revisadas y listas para usar.</span></div>
-      <div><h4 class="cap">Tienda</h4><a href="#camaras" data-cat="todos">Todo lo disponible</a><a href="#camaras" data-cat="camaras">Cámaras</a><a href="#camaras" data-cat="accesorios" class="accl" hidden>Accesorios</a><a href="#camaras" data-cat="videojuegos" class="gml" hidden>Videojuegos</a><a href="#test">¿Cuál es para mí?</a></div>
+      <div><h4 class="cap">Tienda</h4><a href="#camaras" data-cat="todos">Todo lo disponible</a><a href="#camaras" data-cat="camaras">Cámaras</a><a href="#camaras" data-cat="accesorios" class="accl" hidden>Accesorios</a><a href="#camaras" data-cat="videojuegos" class="gml" hidden>Videojuegos</a><a href="#test">¿Cuál es para mí?</a><a href="#busco">Busca una parecida</a></div>
       <div><h4 class="cap">Ayuda</h4><a href="#comprar">Cómo comprar</a><a href="#pagos">Pagos y envíos</a><a href="#rastrea">Rastrea tu envío</a><a href="vende/">Vende tu cámara</a></div>
       <div><h4 class="cap">Contacto</h4><a id="f-wa" href="#" target="_blank" rel="noopener">WhatsApp 300 250 7850</a><a id="f-ig" href="#" target="_blank" rel="noopener">Instagram @retrozonestore_</a></div>
     </div>
@@ -326,6 +338,7 @@ footer{border-top:1px solid var(--line);padding:48px 0 96px}
 <div id="toast" class="toast" role="status" hidden></div>
 
 <script type="application/json" id="catalogo-data">{"config":{"whatsapp":"3002507850","instagram":"retrozonestore_","actualizado":"2026-12-18"},"camaras":[{"id":"el3za00o5ftpf792t01b","marca":"Samsung","modelo":"Digimax A503","tipo":"Digicam clásica","precio":230000,"lcd":["5 MP","5X"],"caract":["5 megapíxeles","Sensor CCD de 1/2.5”","Lente Samsung SHD","Zoom digital de 5x","Pantalla LCD de 2 pulgadas","Enfoque fijo con ajuste manual de dos posiciones","Modo macro desde 20 cm","Grabación de video VGA con sonido","Efectos fotográficos: blanco y negro, sepia, negativo y colores","Modos de escena y fotografía"],"incluye":["Memoria","Cuerda"],"test":{"uso":["diario","fiesta","viajes"],"estilo":"retro","nota":"5 MP y zoom de 5x"},"fotos":["fotos/cd621e6a4640d87806092fead1e70cb5.jpg","fotos/04f69dec4c1b9b0393554cdaa15ef69e.jpg","fotos/0681fa7584463f49945c2bb5beac5a73.jpg","fotos/374cf16c997690f4574645360c79bdae.jpg","fotos/90af0886663d15dccdc31d67c0919f63.jpg"]},{"id":"54c0eq0uw90ub55hftf2","marca":"Canon","modelo":"Powershot A800","tipo":"Digicam","precio":330000,"lcd":["10 MP","3.3X"],"caract":["10 megapíxeles","Sensor CCD","Zoom óptico de 3.3x","Pantalla LCD de 2.5 pulgadas","Procesador DIGIC III","Modo macro desde 1 cm","Detección de rostros","Modo automático inteligente","Efectos de fotografía como Súper Vívido y Póster","Grabación de video con audio","Usa baterías AA"],"incluye":["Memoria","Cuerda"],"test":{"uso":["diario","fiesta","viajes"],"estilo":"nitida","nota":"10 MP, zoom de 3,3x"},"fotos":["fotos/7cc36eb963939290678fbfac8cdbd9d5.jpg","fotos/44bad0f707487361683689299d212f24.jpg","fotos/f1fceba33e4199242a048de13a4c76fe.jpg","fotos/5f9eef79dc01415cc325838f2760b00e.jpg","fotos/36cb62688ae520e7dce8e2275c9d5df5.jpg"]},{"id":"vxmt4oj911atrb53o2bp","marca":"Samsung","modelo":"PL120","tipo":"Digicam","precio":420000,"lcd":["14.2 MP","5X"],"caract":["14.2 megapíxeles","Sensor CCD","Zoom óptico de 5x","Lente gran angular de 26 mm","Pantalla trasera LCD de 2.7 pulgadas","Pantalla frontal de 1.5 pulgadas para selfies","Grabación de video HD 720p","Estabilización digital de imagen","Filtros creativos y efectos especiales","Modo Beauty Shot","Modo Jump Shot para fotografías en movimiento"],"incluye":["Memoria","Batería","Cargador","Cuerda"],"test":{"uso":["diario","fiesta","viajes"],"estilo":"nitida","nota":"14,2 MP, zoom de 5x y pantalla para selfies"},"fotos":["fotos/46d1cdfa5e81e065201efd8cf6f555d2.jpg","fotos/573e1d55a798bbbfa69f23d210a38945.jpg","fotos/383cf4f6d38460da8e3f672127327df7.jpg","fotos/7f134834f2acffcbc29e473754c2aa63.jpg","fotos/51bcd81423942facbf82e75c54957480.jpg","fotos/5e888e70738e583b7bad61e720f50326.jpg"]},{"id":"noxh5z7aixg3h2hhy51e","marca":"Canon","modelo":"Elph 140 IS","tipo":"Digicam","precio":630000,"lcd":["16 MP","8X"],"caract":["16 megapíxeles","Sensor CCD","Procesador DIGIC 4+","Zoom óptico de 8x","Lente gran angular de 28 mm","Pantalla LCD de 2.7 pulgadas","Estabilización óptica Intelligent IS","Grabación de video HD 720p","Modo automático inteligente Smart AUTO","Efectos creativos: ojo de pez, miniatura y cámara de juguete","Modo macro desde 1 cm"],"incluye":["Memoria","Batería","Cargador","Cuerda"],"test":{"uso":["diario","fiesta","viajes"],"estilo":"nitida","nota":"16 MP y zoom de 8x"},"fotos":["fotos/29ea8f2a5e7d7d4ebbb09d42d061213a.jpg","fotos/afeee00ca064c1e41c10b246c638b3e8.jpg","fotos/4eeeda98cac5309bdcc0b7568f0bbe05.jpg","fotos/43c6a8833e7f5677d00ad67cbdc63bde.jpg","fotos/fdad1c5c75304e0d49695f8e867d9fbf.jpg","fotos/55fa500677ce5ba8660349a1843304ad.jpg"]},{"id":"pfsz7uizwy8iclp60r7e","marca":"Samsung","modelo":"ES65","tipo":"Digicam","precio":330000,"lcd":["10.2 MP","5X"],"caract":["10.2 megapíxeles","Sensor CCD","Zoom óptico de 5x","Lente gran angular de 27 mm","Pantalla LCD de 2.5 pulgadas","Estabilización digital de imagen","Detección de rostros","Modo automático inteligente","Diferentes modos de escena y fotografía","Grabación de video"],"incluye":["Memoria","Batería","Cuerda","Cargador"],"test":{"uso":["diario","fiesta","viajes"],"estilo":"nitida","nota":"10,2 MP y zoom de 5x"},"fotos":["fotos/506d5652e46c30669de22c8ddee43a79.jpg","fotos/26ea0a77935ead37a5b7697e878e9fa7.jpg","fotos/6b70ae81e2ebd76f0aa0bf40836872b7.jpg","fotos/cd32a256f6bce6932067af28bd8dd13f.jpg","fotos/27a26deb092a3388621bc38167a9aaf7.jpg","fotos/c3c1987275e2410198ec5782e07bfe11.jpg"]},{"id":"v24dtitobyikc4wkuih2","marca":"Canon","modelo":"PowerShot SD600","tipo":"Digicam clásica","precio":350000,"lcd":["6 MP","3X"],"caract":["6 megapíxeles","Sensor CCD","Zoom óptico de 3x","Lente Canon","Pantalla LCD de 2.5 pulgadas","Visor óptico","Procesador DIGIC II","Modo macro","Grabación de video VGA con sonido","Cuerpo metálico compacto"],"incluye":["Memoria","Batería","Cargador","Cuerda"],"test":{"uso":["diario","fiesta","viajes"],"estilo":"retro","nota":"6 MP, zoom de 3x y visor óptico"},"fotos":["fotos/389d0d4485eb958cddf1d93508619dc8.jpg","fotos/679f47060fba23f056b838c699b12024.jpg","fotos/22f1d2e0d8c522c05f8621bb84ea3ed6.jpg","fotos/2eae46dec2ac149942269c6f45879eb3.jpg","fotos/fd1f237ecb716919ccd8871e88d8ff8b.jpg","fotos/0f11ecd8d82a45aab35f0c60167e6369.jpg"]},{"id":"gdx30508a6htzwrk6p92","marca":"Panasonic","modelo":"Lumix DMC-FH3","tipo":"Digicam","precio":350000,"lcd":["14.1 MP","5X"],"caract":["14.1 megapíxeles","Sensor CCD","Lente LEICA DC VARIO","Zoom óptico de 5x","Gran angular de 28 mm","Pantalla LCD de 2.7 pulgadas","Estabilización óptica MEGA O.I.S","Grabación de video HD 720p","Modo automático inteligente (iA)","Modo macro desde 5 cm"],"incluye":["Memoria","Batería","Cargador","Cuerda"],"test":{"uso":["diario","fiesta","viajes"],"estilo":"nitida","nota":"14,1 MP, zoom de 5x y lente LEICA"},"fotos":["fotos/a4448bd77a9dbb15ace015f67b1ed3ec.jpg","fotos/2faaa5c95cda74e2396004b5de471c2f.jpg","fotos/45585e67e3b67ffd97c0aa6e643d2a5e.jpg","fotos/d4c7ae3525b584880820cda93badb575.jpg","fotos/f90bcf6dbe82a2d6b0e6d52cf024cef9.jpg","fotos/bddeca808fbbf894941afc2bac4c3293.jpg"]},{"id":"9b2khs0y1e45ctlt6g3e","marca":"Panasonic","modelo":"S2","tipo":"Digicam","precio":260000,"lcd":["14.1 MP","4X"],"caract":["14.1 megapíxeles","Sensor CCD","Zoom óptico de 4x","Gran angular de 28 mm","Pantalla LCD de 2.7 pulgadas","Estabilización óptica MEGA O.I.S","Grabación de video HD 720p","Modo automático inteligente (iA)","Detección de rostros"],"incluye":["Memoria","Batería","Cuerda","Cargador"],"test":{"uso":["diario","fiesta","viajes"],"estilo":"nitida","nota":"14,1 MP y zoom de 4x"},"fotos":["fotos/3c1a2cea51c82841e475a232c197d284.jpg","fotos/172ee119fbab14bcabd4e3b00fd94b91.jpg","fotos/cc6e62b4deb7da6665c51776c4206f22.jpg","fotos/3304830a44581b1d77dc3183f5de3a62.jpg","fotos/67968474a62a69bdef6df11256dc9345.jpg","fotos/0a21998f2581838c38c6c2e00cf584e1.jpg"]},{"id":"034ec8e6xs3j54uk958z","marca":"Fujifilm","modelo":"Instax Mini 12","tipo":"Cámara instantánea","precio":220000,"lcd":[],"caract":[],"incluye":["4 fotos","Cuerda"],"test":{"uso":["diario"],"estilo":"retro","nota":""},"fotos":["fotos/547a55ec1669787506f8bfaff6cdf5ef.jpg","fotos/7ce4da60cbfa1f2e8fd9a8f25091172a.jpg"],"ig":"https://www.instagram.com/p/DgBg_Hxxp7n/"},{"id":"e7zkq5q0ja2arv6ab8p4","marca":"","modelo":"Lector de tarjetas SD y micro SD","tipo":"Accesorio","precio":15000,"lcd":[],"caract":["Para celulares con entrada USB C y USB"],"incluye":[],"fotos":["fotos/608691841fd732451fa81bbc3b303031.jpg","fotos/ec510bf6ed86f4f5d0457560db83ebbf.jpg"]},{"id":"gxt2giktc9csg2gxwngy","marca":"Nintendo","modelo":"3DS Old Liberada","tipo":"Videojuego","precio":470000,"lcd":[],"caract":["Nintendo 3DS modelo Old","Consola liberada","Memoria de 16 GB","9 juegos instalados","Posibilidad de seguir instalando más juegos","Pantalla superior con efecto 3D sin gafas"],"incluye":["Nintendo 3DS Old","Memoria de 16 GB CON JUEGOS","Cargador"],"test":{"uso":[],"estilo":"","nota":"Nintendo 3DS modelo Old"},"fotos":["fotos/157bb88c2b5c0eaa54288329ae490017.jpg","fotos/c28cb9a08b761032186a26ae5d789e2d.jpg","fotos/a6cbe5dc0abfc4a948172be158ad816e.jpg"]},{"id":"4opf19o3jpla0n7vyjq2","marca":"Samsung","modelo":"SH100","tipo":"Digicam","precio":450000,"antes":530000,"lcd":["14.2 MP","5X"],"caract":["14.2 megapíxeles","Sensor CCD","Zoom óptico de 5x","Lente gran angular de 26 mm","Pantalla táctil LCD de 3”","Conectividad Wi-Fi integrada","Grabación de video HD 720p","Estabilización digital de imagen","Smart Auto 2.0","Filtros creativos y detección de rostros"],"incluye":["Memoria","Cargador","Bateria","Cuerda"],"test":{"uso":["diario","viajes"],"estilo":"nitida","nota":"14,2 MP, zoom de 5x y Wi-Fi"},"fotos":["fotos/bf876be37fe67fe44e66d41478108b2b.jpg","fotos/be45a6a94ef3bd42fd4d03b2507f15d5.jpg","fotos/7c860bc756e804e8b03f244083fa2dba.jpg","fotos/ac5dbf5e8100feb402dbac7e298e4a1f.jpg","fotos/ae28433f480bfc0330023c5ccf038fd0.jpg","fotos/b5a7ba2e8124cef0727ff1f3cd49475f.jpg"],"ig":"https://www.instagram.com/p/DfxRyR_oF0W/?img_index=1"},{"id":"vkcub7v8ass5p6llzguw","marca":"Olympus","modelo":"SP600 UZ","tipo":"Digicam","precio":350000,"antes":400000,"lcd":["12 MP","15X"],"caract":["12 megapíxeles","Sensor CCD","Zoom óptico de 15x","Lente gran angular de 28 mm","Pantalla LCD de 2.7”","Estabilización de imagen","Grabación de video HD 720p","Modo Super Macro","Controles y modos de fotografía","Flash integrado","Diseño tipo bridge","Usa baterias AA"],"incluye":["Memoria","Baterias Recargables","Cuerda"],"test":{"uso":["diario","fiesta","viajes"],"estilo":"retro","nota":"12 MP y zoom de 15x"},"fotos":["fotos/b60bfe34524fd76e3d3c754c18368645.jpg","fotos/ac0a45c25c212eafb803096fe7061d52.jpg","fotos/f7570601137d78ceef3b2aa80385be30.jpg","fotos/9fb96a3e7f7f34e274346bf2958114a9.jpg","fotos/c27db177f377022b830b84af12547a8e.jpg"],"ig":"https://www.instagram.com/p/DgZBkBokfMr/"},{"id":"payfd4fy40seyfkl5rpb","marca":"Sony","modelo":"Handycam HDR-CX240","tipo":"Videocámara","precio":550000,"antes":650000,"lcd":["FULL HD","27X"],"caract":["Grabación de video Full HD 1920 × 1080","Sensor CMOS Exmor R","Zoom óptico de 27x","Zoom Clear Image de hasta 54x","Lente ZEISS Vario-Tessar","Estabilización de imagen SteadyShot","Pantalla LCD de 2.7”","Diseño compacto y ligero, ideal para viajes, eventos y recuerdos familiares"],"incluye":["Memoria","Bateria","Cargador"],"test":{"uso":["viajes","video"],"estilo":"nitida","nota":"Video Full HD y zoom de 27x"},"fotos":["fotos/49c963be27539185ac5fcc0497955622.jpg","fotos/4175a9780fcbf2845f1c1c0437a19490.jpg"],"ig":"https://www.instagram.com/p/DfNvRB_EQXW/?img_index=1"},{"id":"zr071iab59l4504hzvys","marca":"Sony","modelo":"DSC - H2","tipo":"Digicam","precio":400000,"lcd":["6.0 MP","12X"],"caract":["6.0 megapíxeles","Sensor Super HAD CCD","Lente Carl Zeiss Vario-Tessar","Zoom óptico de 12x","Estabilización óptica Super SteadyShot","Pantalla LCD de 2 pulgadas","Visor electrónico","Controles manuales de fotografía","Modo macro","Grabación de video con sonido"],"incluye":["Baterías Recargables","Memoria","Cuerda"],"test":{"uso":["diario","fiesta","viajes"],"estilo":"nitida","nota":"6 MP y zoom de 12x"},"fotos":["fotos/6d42701220da1aeff8d4898305f57f38.jpg","fotos/439881272408bfcf03ef98aa48cf6c70.jpg","fotos/d948f279d0c8226d5bf7cf5178a1fd64.jpg","fotos/b2ba48aa3a2359be04fecaf0f0e07fd7.jpg","fotos/0962fa12c1ecc9362e70c71b4196c994.jpg","fotos/6f80582e1ab76f81b147c66cc4f5b32b.jpg"],"ig":"https://www.instagram.com/p/DgygZ1lkc52/?lqvp=Y3FheTFmaDN0dGk2"}]}</script>
+<script src="modelos.js"></script>
 <script>
 {
 const $ = s => document.querySelector(s);
@@ -525,7 +538,6 @@ function renderAcc(){
 function renderStatic(){
   $("#count").textContent = D.all.length + (D.all.length === 1 ? " producto disponible" : " productos disponibles");
   $("#h-wa").href = waLink(null); $("#f-wa").href = waLink(null);
-  $("#busco-wa").href = wa() ? "https://wa.me/" + wa() + "?text=" + encodeURIComponent("Hola Retro Zone! Estoy buscando una cámara: ") : igDM();
   $("#h-ig").href = igProfile(); $("#f-ig").href = igProfile();
   $("#cta").innerHTML = '<a class="btn" href="' + esc(waLink(null)) + '" target="_blank" rel="noopener">' + I_WA + 'WhatsApp</a>' +
     '<a class="btn o" href="' + esc(igDM()) + '" target="_blank" rel="noopener">' + I_IG + "Instagram</a>";
@@ -660,6 +672,105 @@ function renderQuiz(){
     '<button class="cap ul qlink" data-qreset>Hacer el test otra vez</button>';
 }
 
+/* ---------- Quiero esta cámara: ¿cuál de las que hay se parece? ---------- */
+const TIPOS_PAR = [
+  ["Clásica y pequeña", {mp:6, zoom:3, f:"c"}], ["Compacta más nítida", {mp:15, zoom:5, f:"c"}], ["Con mucho zoom", {mp:12, zoom:18, f:"b"}],
+  ["Con pantalla para selfies", {mp:14, zoom:5, f:"cs"}], ["Para grabar video", {mp:0, zoom:27, f:"v"}], ["Instantánea", {mp:0, zoom:0, f:"i"}]
+];
+const llano = x => String(x || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+const MARCA_DE = [["Canon",/canon|powershot|power shot|ixus|elph|\beos\b/], ["Sony",/sony|cyber|handycam/], ["Nikon",/nikon|coolpix/], ["Fujifilm",/fuji|finepix|instax/], ["Samsung",/samsung|digimax/], ["Panasonic",/panasonic|lumix/], ["Olympus",/olympus/], ["Kodak",/kodak|easyshare|pixpro|charmera/], ["Casio",/casio|exilim/], ["Polaroid",/polaroid/]];
+const marcaDe = q => { const m = MARCA_DE.find(x => x[1].test(llano(q))); return m ? m[0] : ""; };
+// Deja solo lo que identifica al modelo: "Canon PowerShot SX700 HS" -> ["sx700"]
+const RUIDO = new Set("canon sony nikon fujifilm fuji samsung panasonic olympus kodak casio polaroid powershot power cybershot cyber shot dsc dmc hdr coolpix lumix finepix instax easyshare pixpro exilim ex digimax stylus tough eos rebel alpha handycam is hs uz mark mk ii iii iv v vi camara camera digicam digital quiero busco buscando una un la el de me gusta tienen hay negra negro rosada rosa plateada plata gris azul roja rojo morada blanca blanco dorada verde doble pantalla".split(" "));
+const trozos = q => llano(q).replace(/(\d)(?:uz|f)\b/g, "$1").split(/[^a-z0-9]+/).filter(x => x && !RUIDO.has(x));
+const clave = q => trozos(q).join("");
+let MODS = null;
+function modelos(){
+  if (MODS) return MODS;
+  MODS = [];
+  const base = window.RZ_MODELOS || {};
+  for (const marca in base) for (const x of base[marca].split(",")){
+    const [n, mp, zoom, f] = x.trim().split(":"); if (!f) continue;
+    n.split("/").forEach(nombre => { const k = clave(nombre) || llano(nombre); MODS.push({marca, nombre, k, mp:+mp, zoom:+zoom, f}); });
+  }
+  return MODS;
+}
+// Busca en una lista el modelo que nombra el texto (el nombre más largo que calce).
+function hallar(q, lista, key){
+  const m = marcaDe(q), w = trozos(q), junto = new Set(llano(q).split(/[^a-z0-9]+/).filter(x => /^(handycam|charmera)$/.test(x)));
+  for (let i = 0; i < w.length; i++) for (let n = 1; n <= 4 && i + n <= w.length; n++) junto.add(w.slice(i, i + n).join(""));
+  const ok = lista.filter(x => junto.has(key(x)) && (!m || !x.marca || x.marca === m));
+  const largo = Math.max(0, ...ok.map(x => key(x).length));
+  return ok.filter(x => key(x).length === largo);
+}
+const nomPar = x => x.marca + " " + x.nombre;
+function sugerir(){
+  const q = $("#par-q").value, k = clave(q), m = marcaDe(q);
+  const l = q.trim().length < 2 || (!k && !m) ? [] : modelos().filter(x => (!m || x.marca === m) && x.k.includes(k)).sort((a, b) => a.k.indexOf(k) - b.k.indexOf(k) || a.k.length - b.k.length).slice(0, 6);
+  $("#par-sug").innerHTML = l.map(x => '<button type="button" data-par="' + esc(nomPar(x)) + '">' + esc(nomPar(x)) + "</button>").join("");
+}
+function parecido(c, x){
+  const r = rasgos(c), why = [], tiene = l => x.f.includes(l);
+  const t = (c.caract || []).join(" · "), zoom = /zoom digital/i.test(t) && !/zoom [oó]ptico/i.test(t) ? 0 : r.zoom;
+  const clase = r.instant ? "i" : r.videocam ? "v" : r.bridge ? "b" : "c", quiere = tiene("d") ? "b" : x.f[0];
+  let s = 0;
+  if (clase === quiere){ s += 4; if (!tiene("d")) why.push({i:"También es instantánea", v:"También es videocámara", b:"También es de mucho zoom", c:"También es compacta"}[clase]); }
+  else s -= clase === "i" || clase === "v" || quiere === "i" || quiere === "v" ? 6 : 2;
+  if (tiene("s") && r.selfie){ s += 3; why.push("También tiene pantalla para selfies"); }
+  if (tiene("d") && r.manual){ s += 2; why.push("Controles manuales"); }
+  if (x.zoom && zoom && !tiene("d")){ const d = Math.abs(Math.log2(x.zoom / zoom)); s += 3 * (1 - Math.min(1, d / 2)); if (d <= .45) why.push("Zoom parecido: " + String(zoom).replace(".", ",") + "x"); }
+  if (x.mp && r.mp){ const d = Math.abs(x.mp - r.mp); s += 3 * (1 - Math.min(1, d / 10)); if (d <= 2.5) why.push("Resolución parecida: " + String(r.mp).replace(".", ",") + " MP"); }
+  if (x.marca && x.marca === c.marca){ s += 1.5; why.push("Misma marca"); }
+  if (tiene("w") && r.wifi){ s += 1; why.push("También tiene Wi-Fi"); }
+  if (tiene("t") && r.tactil){ s += 1; why.push("También es táctil"); }
+  if (tiene("a") && r.aa){ s += 1; why.push("También usa pilas AA"); }
+  return {c, s, clase, why:why.slice(0, 4)};
+}
+const avisame = n => wa() ? "https://wa.me/" + wa() + "?text=" + encodeURIComponent(n ? "Hola Retro Zone! Estoy buscando esta cámara: " + n + ". ¿Me avisan si les llega?" : "Hola Retro Zone! Estoy buscando una cámara: ") : igDM();
+function pintaPar(titulo, nota, l, nombre){
+  $("#par-res").innerHTML = '<p class="qq">' + esc(titulo) + "</p>" + (nota ? '<p class="mut" style="text-align:center;font-size:14px;margin:0">' + esc(nota) + "</p>" : "") +
+    (l.length ? '<div class="res">' + l.map((x, i) => "<div>" + card(x.c, true) + '<p class="why">' + (x.b || i === 0 && l.length > 1 ? "<b>" + (x.b || "La más parecida") + "</b><br>" : "") + x.why.map(esc).join("<br>") + "</p></div>").join("") + "</div>" : "") +
+    '<div class="cta" style="justify-content:center;margin-top:24px"><a class="btn o" href="' + esc(avisame(nombre)) + '" target="_blank" rel="noopener">Avísame si llega' + (nombre ? "" : " otra") + "</a></div>";
+  $("#par-res").scrollIntoView({block:"start", behavior:matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"});
+}
+function parecidas(x, sin){
+  const quiere = x.f[0], todas = D.camaras.filter(c => !(sin || []).includes(c)).map(c => parecido(c, x)).sort((a, b) => b.s - a.s || a.c.precio - b.c.precio)
+    .filter((y, i, l) => l.findIndex(z => z.c.marca === y.c.marca && clave(z.c.modelo) === clave(y.c.modelo)) === i); // un solo color por modelo
+  // De instantáneas y videocámaras solo se muestran las de su clase, si hay.
+  const suyas = "iv".includes(quiere) ? todas.filter(y => y.clase === quiere) : todas.filter(y => !"iv".includes(y.clase));
+  const falta = !suyas.length;
+  let nota = "";
+  if (quiere === "d") nota = "Hoy no tenemos cámaras réflex ni de lentes intercambiables; estas son las que más se acercan.";
+  else if (falta) nota = quiere === "i" ? "Hoy no tenemos otra instantánea; estas son otras opciones." : quiere === "v" ? "Hoy no tenemos otra videocámara; estas son otras opciones." : "";
+  else if (x.f.includes("s") && !suyas.some(y => rasgos(y.c).selfie)) nota = "Hoy no tenemos otra con pantalla para selfies; estas se parecen en lo demás.";
+  return {l:(suyas.length ? suyas : todas).slice(0, 3), nota};
+}
+function buscarPar(q){
+  q = q.trim(); if (!q){ toast("Escribe qué cámara buscas."); $("#par-q").focus(); return; }
+  $("#par-sug").innerHTML = "";
+  document.querySelectorAll("#par-tipos button").forEach(b => b.setAttribute("aria-pressed", "false"));
+  const hay = hallar(q, D.camaras, c => clave(c.modelo)), ref = hallar(q, modelos(), x => x.k);
+  if (hay.length){
+    const c = hay[0], r = rasgos(c), f = (r.instant ? "i" : r.videocam ? "v" : r.bridge ? "b" : "c") + (r.selfie ? "s" : "") + (r.wifi ? "w" : "") + (r.tactil ? "t" : "") + (r.aa ? "a" : "");
+    const o = parecidas({marca:c.marca, mp:r.mp, zoom:r.zoom, f}, hay);
+    pintaPar("¡Esa sí la tenemos!", "", hay.map(c => ({c, why:[], b:"La que buscas"})).concat(o.l).slice(0, 3), "");
+    return;
+  }
+  if (new Set(ref.map(x => x.marca)).size > 1){
+    $("#par-res").innerHTML = '<p class="qq">¿Cuál de estas es?</p><div class="chips parc">' + ref.map(x => '<button type="button" data-par="' + esc(nomPar(x)) + '">' + esc(nomPar(x)) + "</button>").join("") + "</div>";
+    return;
+  }
+  if (ref.length){ const o = parecidas(ref[0]); pintaPar("Si te gusta la " + nomPar(ref[0]) + ", mira estas", o.nota, o.l, nomPar(ref[0])); return; }
+  const pista = [[/selfie|doble pantalla|pantalla frontal/, 3], [/zoom/, 2], [/video/, 4], [/instant|polaroid/, 5]].find(x => x[0].test(llano(q)));
+  if (pista){ document.querySelector('[data-partipo="' + pista[1] + '"]').click(); return; }
+  const m = marcaDe(q), l = m ? D.camaras.filter(c => c.marca === m).sort((a, b) => a.precio - b.precio).slice(0, 3).map(c => ({c, why:[], b:" "})) : [];
+  if (l.length && !clave(q)){ pintaPar("Las " + m + " que tenemos hoy", "Si buscas un modelo en especial, escríbelo completo.", l, ""); return; }
+  pintaPar("No reconocimos ese modelo", l.length ? "Estas son las " + m + " que tenemos hoy. También puedes escoger arriba cómo es la que buscas." : "Escoge arriba cómo es la que buscas y te mostramos las más parecidas, o escríbenos.", l, q);
+}
+$("#par").addEventListener("submit", e => { e.preventDefault(); $("#par-q").blur(); if (D) buscarPar($("#par-q").value); });
+$("#par-q").addEventListener("input", sugerir);
+$("#par-tipos").innerHTML = TIPOS_PAR.map((x, i) => '<button type="button" data-partipo="' + i + '" aria-pressed="false">' + x[0] + "</button>").join("");
+
 const trackURL = () => "https://siguetuenvio.interrapidisimo.com/" + ($("#guia").value || "").replace(/\D/g, "");
 document.getElementById("track").addEventListener("submit", e => { e.preventDefault(); document.getElementById("track-go").click(); });
 document.getElementById("guia").addEventListener("input", () => { document.getElementById("track-go").href = trackURL(); });
@@ -670,6 +781,14 @@ document.addEventListener("click", e => {
     if (n.length < 6){ e.preventDefault(); toast("Escribe tu número de guía (te lo mandamos por chat cuando despachamos)."); $("#guia").focus(); return; }
     tg.href = trackURL();
     return;
+  }
+  const pa = e.target.closest("[data-par]");
+  if (pa && D){ $("#par-q").value = pa.dataset.par; buscarPar(pa.dataset.par); return; }
+  const pt = e.target.closest("[data-partipo]");
+  if (pt && D){
+    $("#par-q").value = ""; $("#par-sug").innerHTML = "";
+    document.querySelectorAll("#par-tipos button").forEach(b => b.setAttribute("aria-pressed", String(b === pt)));
+    const x = TIPOS_PAR[+pt.dataset.partipo], o = parecidas(x[1]); pintaPar("Las más parecidas a lo que buscas", o.nota.replace("otra ", "una "), o.l, ""); return;
   }
   const cp = e.target.closest("[data-copy]");
   if (cp){ try{ navigator.clipboard.writeText(cp.dataset.copy).then(() => toast("Mensaje copiado: pégalo en el chat de Instagram"), () => {}); }catch(err){} return; }
