@@ -75,6 +75,16 @@ input[aria-invalid=true]{border-color:var(--err)}
 .done p{margin:0;color:var(--muted)}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:11px 16px;border-radius:14px;font-size:14px;max-width:calc(100% - 32px);text-align:center;z-index:9}
 textarea.copy{width:100%;min-height:200px;font:14px/1.5 ui-monospace,Menlo,monospace;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:12px;padding:12px}
+.cat{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin:0 0 10px}
+.cat button{display:grid;align-content:start;gap:6px;padding:6px 6px 9px;border:1px solid var(--line);border-radius:14px;background:var(--field);color:var(--ink);font:500 13px/1.25 Inter,system-ui,sans-serif;text-align:center;cursor:pointer;overflow-wrap:anywhere}
+.ft{display:block;aspect-ratio:1/1;border-radius:10px;background:#fff;overflow:hidden}
+.ft img{display:block;width:100%;height:100%;object-fit:cover}
+.sel{display:flex;align-items:center;gap:14px;padding:10px;margin:0 0 10px;border:1px solid var(--accent);border-radius:16px;background:var(--soft)}
+.sel .ft{flex:0 0 112px}
+.sel b{display:block;flex:1;overflow-wrap:anywhere}
+.sel button,.mas{min-height:44px;padding:0 10px;border:0;background:none;color:var(--accent);font:600 14px Inter,system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.mas{display:block;margin:0 auto 12px}
+@media(max-width:400px){.sel .ft{flex-basis:88px}}
 @media(prefers-reduced-motion:no-preference){.label dd{transition:opacity .2s}}
 </style>
 </head>
@@ -123,7 +133,13 @@ textarea.copy{width:100%;min-height:200px;font:14px/1.5 ui-monospace,Menlo,monos
           <legend>Para coordinar tu pedido</legend>
           <p class="privacy" style="margin:-6px 0 14px">Es para saber por dónde escribirte y enviarte tu número de guía.</p>
           <label class="f" for="ig"><span>Usuario de Instagram <em>(opcional)</em></span><input id="ig" name="ig" type="text" autocapitalize="off" autocomplete="off" placeholder="@tuusuario"></label>
-          <label class="f" for="producto"><span>¿Qué compraste? <em>(la cámara y los accesorios, como los recuerdes)</em></span><input id="producto" name="producto" type="text" placeholder="Ej. Canon azul y un lector de tarjetas"></label>
+          <div id="prods" hidden>
+            <p class="q">¿Qué compraste? <span style="color:var(--muted);font-weight:400">Toca la foto de tu cámara</span></p>
+            <div id="sel" aria-live="polite"></div>
+            <div class="cat" id="cat" role="group" aria-label="Productos de la tienda"></div>
+            <button class="mas" type="button" id="mas" hidden></button>
+          </div>
+          <label class="f" for="producto"><span id="prod-lab">¿Qué compraste? <em>(la cámara y los accesorios, como los recuerdes)</em></span><input id="producto" name="producto" type="text" placeholder="Ej. Canon azul y un lector de tarjetas"></label>
           <p class="q" id="q-canal">¿Por dónde compraste?</p>
           <div class="opts" role="radiogroup" aria-labelledby="q-canal">
             <label class="opt"><input type="radio" name="canal" value="WhatsApp">WhatsApp</label>
@@ -157,6 +173,68 @@ const ICON_WA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8
 const ICON_IG = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.6"/></svg>';
 let tt = null;
 
+/* Productos con foto: salen del mismo catálogo de la página. Si no carga, queda la casilla de escribir. */
+const FB = "https://firestore.googleapis.com/v1/projects/retro-zone-store/databases/(default)/documents/", FBK = "?key=AIzaSyCuSgJT5emwGKrw3pbL9bmO8u78Gw95T0E";
+let CAT = [], SEL = [], abierto = true, todas = false;
+const llano = x => String(x || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+async function fbGet(path){
+  const c = new AbortController(), t = setTimeout(() => c.abort(), 8000);
+  try{ const r = await fetch(FB + path + FBK, {signal:c.signal}); return r.ok ? (await r.json()).fields : null; }
+  catch(e){ return null; } finally{ clearTimeout(t); }
+}
+function foto(p){
+  const caja = document.createElement("span"); caja.className = "ft";
+  const id = p && p.f; if (!id) return caja;
+  const im = new Image(); im.loading = "lazy"; im.alt = ""; im.style.visibility = "hidden"; im.onload = () => im.style.visibility = "";
+  // Foto nueva que todavía no está como archivo: se trae de Firebase.
+  im.onerror = async () => { im.onerror = () => im.remove(); const a = await fbGet("thumbs/" + id), v = a && a.t ? a.t.stringValue : ((await fbGet("fotos/" + id) || {}).d || {}).stringValue; if (v) im.src = v; else im.remove(); };
+  im.src = "../fotos/" + encodeURIComponent(id) + ".jpg";
+  caja.append(im); return caja;
+}
+function pintaSel(){
+  const box = $("#sel"); box.textContent = "";
+  SEL.forEach(x => {
+    const d = document.createElement("div"), b = document.createElement("b"), q = document.createElement("button");
+    d.className = "sel"; b.textContent = x.n; q.type = "button"; q.textContent = "Quitar"; q.dataset.quitar = x.id; q.setAttribute("aria-label", "Quitar " + x.n);
+    const p = CAT.find(y => y.id === x.id); if (p) d.append(foto(p));
+    d.append(b, q); box.append(d);
+  });
+}
+function pintaCat(){
+  const w = llano(form.elements.producto.value).split(/[^a-z0-9]+/).filter(x => x.length > 2), libres = CAT.filter(p => !SEL.some(x => x.id === p.id));
+  const calza = libres.filter(p => w.some(x => llano(p.n).includes(x))), lista = calza.length ? calza : libres, N = 6;
+  const ver = abierto ? (todas ? lista : lista.slice(0, N)) : [], firma = ver.map(p => p.id).join();
+  const cat = $("#cat"), mas = $("#mas");
+  if (cat.dataset.firma !== firma){
+    cat.dataset.firma = firma; cat.textContent = "";
+    ver.forEach(p => { const b = document.createElement("button"), n = document.createElement("span"); b.type = "button"; b.dataset.prod = p.id; n.textContent = p.n; b.append(foto(p), n); cat.append(b); });
+  }
+  cat.hidden = !ver.length; cat.style.display = ver.length ? "" : "none";
+  mas.hidden = abierto ? todas || lista.length <= N : SEL.length >= 8 || !libres.length;
+  mas.textContent = abierto ? "Ver todos (" + lista.length + ")" : "Agregar otro producto";
+}
+function escoger(id){
+  const p = CAT.find(x => x.id === id); if (!p) return;
+  SEL.push({id:p.id, n:p.n}); abierto = todas = false;
+  // Lo que escribió para buscarla ya no hace falta.
+  const w = llano(form.elements.producto.value).split(/[^a-z0-9]+/).filter(Boolean);
+  if (w.length && w.every(x => llano(p.n).includes(x))) form.elements.producto.value = "";
+  pintaSel(); pintaCat(); preview();
+}
+async function cargarCat(){
+  let d = null;
+  const f = await fbGet("publico/catalogo");
+  try{ d = JSON.parse(f.json.stringValue); }catch(e){}
+  if (!d || !d.camaras || !d.camaras.length) return;
+  CAT = d.camaras.map(c => ({id:String(c.id), n:((c.marca || "") + " " + (c.modelo || "")).trim(), m:c.modelo || "", f:((/fotos\/([\w-]+)\.jpg$/.exec((c.fotos || [])[0] || "")) || [])[1]}));
+  // Viene de pagar en línea: si el producto pagado es uno solo del catálogo, queda escogido.
+  const pag = new URLSearchParams(location.search).get("producto"), ig = CAT.filter(p => pag && (llano(p.m) === llano(pag).trim() || llano(p.n) === llano(pag).trim()));
+  if (ig.length === 1 && !SEL.length){ SEL = [{id:ig[0].id, n:ig[0].n}]; form.elements.producto.value = ""; abierto = false; }
+  $("#prods").hidden = false;
+  $("#prod-lab").innerHTML = "¿No la ves en las fotos? Escríbela <em>(opcional)</em>";
+  pintaSel(); pintaCat(); preview();
+}
+
 function vals(){
   const v = {};
   FIELDS.forEach(k => v[k] = form.elements[k].value.trim().replace(/\s+/g, " "));
@@ -166,6 +244,7 @@ function vals(){
   v.canal = (form.querySelector("input[name=canal]:checked") || {}).value || "";
   v.pago = (form.querySelector("input[name=pago]:checked") || {}).value || "";
   v.entrega = (form.querySelector("input[name=entrega]:checked") || {}).value || "envio";
+  v.producto = SEL.map(x => x.n).concat(v.producto || []).join(", ");
   return v;
 }
 function message(v){
@@ -198,7 +277,7 @@ function preview(){
     const dd = document.createElement("dd"); dd.textContent = x || "Sin llenar"; if (!x) dd.className = "empty";
     if (dl) dl.append(dt, dd);
   });
-  try{ const d = {}; FIELDS.forEach(k => d[k] = form.elements[k].value); d.canal = v.canal; d.pago = v.pago; d.entrega = v.entrega; localStorage.setItem("rz-envio", JSON.stringify(d)); }catch(e){}
+  try{ const d = {}; FIELDS.forEach(k => d[k] = form.elements[k].value); d.canal = v.canal; d.pago = v.pago; d.entrega = v.entrega; d.sel = SEL; localStorage.setItem("rz-envio", JSON.stringify(d)); }catch(e){}
 }
 function setErr(el, msg){
   const lab = el.closest("label"); let h = lab.querySelector(".hint");
@@ -241,6 +320,8 @@ async function sendNow(v){
   try{
     await fbSend(msg);
     avisoCel();
+    // La próxima compra empieza sin los productos de esta.
+    try{ const d = JSON.parse(localStorage.getItem("rz-envio") || "{}"); d.sel = []; d.producto = ""; localStorage.setItem("rz-envio", JSON.stringify(d)); }catch(e){}
     const done = $("#done");
     done.innerHTML = '<div class="done"><h2>¡Listo! Recibimos tus datos 💛</h2><p>Te escribimos por WhatsApp cuando despachemos tu pedido, con tu número de guía.</p><textarea class="copy" id="msg" readonly hidden></textarea></div>';
     $("#msg").value = msg;
@@ -287,6 +368,7 @@ function setMode(){
 form.addEventListener("input", e => {
   const el = e.target;
   if (el.getAttribute("aria-invalid") === "true" && el.value.trim()) setErr(el, "");
+  if (el.name === "producto" && CAT.length) pintaCat();
   preview();
 });
 form.addEventListener("change", e => {
@@ -302,6 +384,10 @@ form.addEventListener("submit", e => {
   sendNow(v);
 });
 document.addEventListener("click", e => {
+  const pr = e.target.closest("[data-prod]"); if (pr){ escoger(pr.dataset.prod); return; }
+  const qu = e.target.closest("[data-quitar]");
+  if (qu){ SEL = SEL.filter(x => x.id !== qu.dataset.quitar); if (!SEL.length) abierto = true; pintaSel(); pintaCat(); preview(); return; }
+  if (e.target.closest("#mas")){ if (abierto) todas = true; else abierto = true; pintaCat(); return; }
   if (e.target.closest("#retry")){ $("#done").hidden = true; form.hidden = false; sendNow(vals()); }
   if (e.target.closest("#copy")) copy($("#msg").value, "Mensaje copiado");
   if (e.target.closest("#edit")){ $("#done").hidden = true; form.hidden = false; form.elements.nombre.focus(); }
@@ -310,6 +396,8 @@ document.addEventListener("click", e => {
 try{
   const d = JSON.parse(localStorage.getItem("rz-envio") || "null");
   if (d){
+    if (Array.isArray(d.sel)) SEL = d.sel.filter(x => x && x.id && x.n).slice(0, 8).map(x => ({id:String(x.id), n:String(x.n)}));
+    if (SEL.length){ abierto = false; $("#prods").hidden = false; pintaSel(); }
     FIELDS.forEach(k => { if (d[k]) form.elements[k].value = d[k]; });
     ["canal", "pago", "entrega"].forEach(k => { const r = form.querySelector("input[name=" + k + "][value=\"" + CSS.escape(d[k] || "") + "\"]"); if (r) r.checked = true; });
   }
@@ -324,10 +412,11 @@ try{
     r.checked = true;
   }
   const prod = (q.get("producto") || "").slice(0, 120);
-  if (prod) form.elements.producto.value = prod;
+  if (prod){ form.elements.producto.value = prod; SEL = []; abierto = true; pintaSel(); }
 }catch(e){}
 setMode();
 preview();
+cargarCat();
 }
 </script>
 <script>
