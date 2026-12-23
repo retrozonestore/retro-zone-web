@@ -80,6 +80,7 @@ textarea.copy{width:100%;min-height:200px;font:14px/1.5 ui-monospace,Menlo,monos
 .ft{display:block;aspect-ratio:1/1;border-radius:10px;background:#fff;overflow:hidden}
 .ft img{display:block;width:100%;height:100%;object-fit:cover}
 .sel{display:flex;align-items:center;gap:14px;padding:10px;margin:0 0 10px;border:1px solid var(--accent);border-radius:16px;background:var(--soft)}
+.val{display:block;margin-top:3px;font-weight:700;color:var(--accent);white-space:nowrap}
 .sel .ft{flex:0 0 112px}
 .sel b{display:block;flex:1;overflow-wrap:anywhere}
 .sel button,.mas{min-height:44px;padding:0 10px;border:0;background:none;color:var(--accent);font:600 14px Inter,system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
@@ -191,12 +192,17 @@ function foto(p){
   im.src = "../fotos/" + encodeURIComponent(id) + ".jpg";
   caja.append(im); return caja;
 }
+function valor(p){
+  const s = document.createElement("span"); s.className = "val";
+  s.textContent = "$ " + String(p.v).replace(/\B(?=(\d{3})+$)/g, "."); return s;
+}
 function pintaSel(){
   const box = $("#sel"); box.textContent = "";
   SEL.forEach(x => {
     const d = document.createElement("div"), b = document.createElement("b"), q = document.createElement("button");
     d.className = "sel"; b.textContent = x.n; q.type = "button"; q.textContent = "Quitar"; q.dataset.quitar = x.id; q.setAttribute("aria-label", "Quitar " + x.n);
     const p = CAT.find(y => y.id === x.id); if (p) d.append(foto(p));
+    if (p && p.v) b.append(valor(p));
     d.append(b, q); box.append(d);
   });
 }
@@ -207,7 +213,7 @@ function pintaCat(){
   const cat = $("#cat"), mas = $("#mas");
   if (cat.dataset.firma !== firma){
     cat.dataset.firma = firma; cat.textContent = "";
-    ver.forEach(p => { const b = document.createElement("button"), n = document.createElement("span"); b.type = "button"; b.dataset.prod = p.id; n.textContent = p.n; b.append(foto(p), n); cat.append(b); });
+    ver.forEach(p => { const b = document.createElement("button"), n = document.createElement("span"); b.type = "button"; b.dataset.prod = p.id; n.textContent = p.n; if (p.v) n.append(valor(p)); b.append(foto(p), n); cat.append(b); });
   }
   cat.hidden = !ver.length; cat.style.display = ver.length ? "" : "none";
   mas.hidden = abierto ? todas || lista.length <= N : SEL.length >= 8 || !libres.length;
@@ -226,7 +232,7 @@ async function cargarCat(){
   const f = await fbGet("publico/catalogo");
   try{ d = JSON.parse(f.json.stringValue); }catch(e){}
   if (!d || !d.camaras || !d.camaras.length) return;
-  CAT = d.camaras.map(c => ({id:String(c.id), n:((c.marca || "") + " " + (c.modelo || "")).trim(), m:c.modelo || "", f:((/fotos\/([\w-]+)\.jpg$/.exec((c.fotos || [])[0] || "")) || [])[1]}));
+  CAT = d.camaras.map(c => ({id:String(c.id), n:((c.marca || "") + " " + (c.modelo || "")).trim(), m:c.modelo || "", v:Number(c.precio) || 0, f:((/fotos\/([\w-]+)\.jpg$/.exec((c.fotos || [])[0] || "")) || [])[1]}));
   // Viene de pagar en línea: si el producto pagado es uno solo del catálogo, queda escogido.
   const pag = new URLSearchParams(location.search).get("producto"), ig = CAT.filter(p => pag && (llano(p.m) === llano(pag).trim() || llano(p.n) === llano(pag).trim()));
   if (ig.length === 1 && !SEL.length){ SEL = [{id:ig[0].id, n:ig[0].n}]; form.elements.producto.value = ""; abierto = false; }
