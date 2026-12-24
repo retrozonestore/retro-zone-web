@@ -54,6 +54,8 @@ input[aria-invalid=true]{border-color:var(--err)}
 .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:0 0 18px}
 .opt{position:relative;display:flex;align-items:center;gap:10px;min-height:52px;padding:10px 14px;border:1px solid var(--line);border-radius:14px;background:var(--field);cursor:pointer;font-weight:500}
 .opt input{width:20px;height:20px;accent-color:var(--accent);margin:0;flex:none}
+.tr img{width:32px;height:32px;border-radius:7px;background:#fff;object-fit:contain;flex:none}
+@media(max-width:480px){.opts:has(.tr){grid-template-columns:1fr}}
 .opt:has(input:checked){border-color:var(--accent);background:var(--soft)}
 .q{font-size:14px;font-weight:600;margin:4px 0 8px}
 .q.bad{color:var(--err)}
@@ -121,7 +123,12 @@ textarea.copy{width:100%;min-height:200px;font:14px/1.5 ui-monospace,Menlo,monos
             <label class="f" for="punto"><span>¿Dónde te queda bien encontrarnos? <em>(opcional)</em></span><input id="punto" name="punto" type="text" placeholder="Ej. una estación del metro, un centro comercial o tu barrio"></label>
           </div>
           <div id="dirbox">
-          <p class="privacy" id="ofi-txt" style="margin:-6px 0 14px" hidden>Tu pedido llega a la oficina de Interrapidísimo que escojas. Para reclamarlo, lleva tu cédula.</p>
+          <p class="q" id="q-transp">¿Por cuál transportadora lo prefieres?</p>
+          <div class="opts" role="radiogroup" aria-labelledby="q-transp">
+            <label class="opt tr"><input type="radio" name="transp" value="Interrapidísimo" checked><img src="../iconos/inter.svg" alt="" width="32" height="32">Interrapidísimo</label>
+            <label class="opt tr"><input type="radio" name="transp" value="Coordinadora"><img src="../iconos/coordinadora.png" alt="" width="32" height="32">Coordinadora</label>
+          </div>
+          <p class="privacy" id="ofi-txt" style="margin:-6px 0 14px" hidden>Tu pedido llega a la oficina de <span id="ofi-tr">Interrapidísimo</span> que escojas. Para reclamarlo, lleva tu cédula.</p>
           <div class="row2">
             <label class="f" for="ciudad"><span>Ciudad o municipio</span><input id="ciudad" name="ciudad" type="text" autocomplete="address-level2" required></label>
             <label class="f" for="depto"><span>Departamento</span><input id="depto" name="depto" type="text" autocomplete="address-level1" required></label>
@@ -250,6 +257,7 @@ function vals(){
   v.canal = (form.querySelector("input[name=canal]:checked") || {}).value || "";
   v.pago = (form.querySelector("input[name=pago]:checked") || {}).value || "";
   v.entrega = (form.querySelector("input[name=entrega]:checked") || {}).value || "envio";
+  v.transp = (form.querySelector("input[name=transp]:checked") || {}).value || "Interrapidísimo";
   v.producto = SEL.map(x => x.n).concat(v.producto || []).join(", ");
   return v;
 }
@@ -261,7 +269,8 @@ function message(v){
     L.push("Entrega: En persona (nos encontramos)");
     if (v.punto) L.push("Punto de encuentro: " + v.punto);
   } else {
-    if (v.entrega === "oficina") L.push("Entrega: Recoge en oficina de Interrapidísimo");
+    L.push("Transportadora: " + v.transp);
+    if (v.entrega === "oficina") L.push("Entrega: Recoge en oficina de " + v.transp);
     L.push("Ciudad: " + v.ciudad, "Departamento: " + v.depto, "Dirección: " + v.direccion);
     if (v.barrio) L.push("Barrio / indicaciones: " + v.barrio);
   }
@@ -283,7 +292,7 @@ function preview(){
     const dd = document.createElement("dd"); dd.textContent = x || "Sin llenar"; if (!x) dd.className = "empty";
     if (dl) dl.append(dt, dd);
   });
-  try{ const d = {}; FIELDS.forEach(k => d[k] = form.elements[k].value); d.canal = v.canal; d.pago = v.pago; d.entrega = v.entrega; d.sel = SEL; localStorage.setItem("rz-envio", JSON.stringify(d)); }catch(e){}
+  try{ const d = {}; FIELDS.forEach(k => d[k] = form.elements[k].value); d.canal = v.canal; d.pago = v.pago; d.entrega = v.entrega; d.transp = v.transp; d.sel = SEL; localStorage.setItem("rz-envio", JSON.stringify(d)); }catch(e){}
 }
 function setErr(el, msg){
   const lab = el.closest("label"); let h = lab.querySelector(".hint");
@@ -361,6 +370,7 @@ function setMode(){
   const persona = (form.querySelector("input[name=entrega]:checked") || {}).value === "persona";
   const oficina = (form.querySelector("input[name=entrega]:checked") || {}).value === "oficina";
   $("#ofi-txt").hidden = !oficina;
+  $("#ofi-tr").textContent = (form.querySelector("input[name=transp]:checked") || {}).value;
   $("#dir-lab").textContent = oficina ? "¿En qué oficina quieres recoger?" : "Dirección";
   form.elements.direccion.placeholder = oficina ? "Nombre o dirección de la oficina" : "Calle 10 # 20-30, apto 401";
   form.elements.direccion.autocomplete = oficina ? "off" : "street-address";
@@ -380,7 +390,7 @@ form.addEventListener("input", e => {
 form.addEventListener("change", e => {
   if (e.target.name === "canal") $("#q-canal").classList.remove("bad");
   if (e.target.name === "pago") $("#q-pago").classList.remove("bad");
-  if (e.target.name === "entrega") setMode();
+  if (e.target.name === "entrega" || e.target.name === "transp") setMode();
   preview();
 });
 form.addEventListener("submit", e => {
@@ -405,7 +415,7 @@ try{
     if (Array.isArray(d.sel)) SEL = d.sel.filter(x => x && x.id && x.n).slice(0, 8).map(x => ({id:String(x.id), n:String(x.n)}));
     if (SEL.length){ abierto = false; $("#prods").hidden = false; pintaSel(); }
     FIELDS.forEach(k => { if (d[k]) form.elements[k].value = d[k]; });
-    ["canal", "pago", "entrega"].forEach(k => { const r = form.querySelector("input[name=" + k + "][value=\"" + CSS.escape(d[k] || "") + "\"]"); if (r) r.checked = true; });
+    ["canal", "pago", "entrega", "transp"].forEach(k => { const r = form.querySelector("input[name=" + k + "][value=\"" + CSS.escape(d[k] || "") + "\"]"); if (r) r.checked = true; });
   }
 }catch(e){}
 // Si viene de pagar con Bold: deja marcado el pago y el producto.

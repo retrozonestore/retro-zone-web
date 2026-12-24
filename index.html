@@ -63,6 +63,10 @@ body .flt button{text-transform:uppercase;letter-spacing:.08em;font-size:12px;fo
 .perks{list-style:none;margin:clamp(10px,2vw,22px) 0 0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:8px 0;color:var(--muted)}
 .perks li{padding:0 14px;position:relative}
 .perks li+li::before{content:"";position:absolute;left:-2px;top:50%;width:4px;height:4px;border-radius:50%;background:currentColor;transform:translateY(-50%)}
+.transp{display:flex;gap:10px;max-width:520px;margin:0 auto 12px}
+.transp button{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:9px;min-height:56px;padding:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:15px;cursor:pointer}
+.transp button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);font-weight:600}
+.transp img{width:34px;height:34px;border-radius:7px;background:#fff;object-fit:contain;flex:none}
 .track{display:flex;gap:10px;max-width:520px;margin:0 auto;flex-wrap:wrap;justify-content:center}
 .track input{flex:1 1 220px;min-height:50px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);font:inherit;font-size:16px;padding:0 16px;letter-spacing:.04em}
 .track .btn{flex:0 0 auto}
@@ -292,7 +296,7 @@ footer{border-top:1px solid var(--line);padding:48px 0 96px}
         <div><h3>Transferencia bancaria</h3><p>Desde cualquier banco por Bre-B con nuestra llave, o directo a nuestra cuenta Bancolombia. Te pasamos los datos por chat y nos envías el comprobante.</p></div>
         <div><h3>Tarjeta de crédito</h3><p>Te enviamos un link de pago seguro de Bold o Wompi.</p></div>
         <div><h3>Plan separe</h3><p>Separas tu cámara con el 50% por transferencia y pagas el resto en máximo una semana. La enviamos cuando completes el pago. Si decides no continuar, el abono no es reembolsable.</p></div>
-        <div><h3>Envíos</h3><p>A toda Colombia por Interrapidísimo, con la cámara asegurada. El envío lo paga quien compra. No manejamos contraentrega.</p></div>
+        <div><h3>Envíos</h3><p>A toda Colombia por Interrapidísimo o Coordinadora, tú escoges, con la cámara asegurada. El envío lo paga quien compra. No manejamos contraentrega.</p></div>
         <div><h3>Tiempos de despacho</h3><p>Despachamos al día siguiente de tu compra, y si alcanzamos, el mismo día. Los sábados recibimos pedidos hasta las 12 m. Los pedidos del fin de semana salen el lunes, o el martes si el lunes es festivo.</p></div>
       </div>
     </div>
@@ -301,9 +305,10 @@ footer{border-top:1px solid var(--line);padding:48px 0 96px}
   <section class="sec" id="rastrea">
     <div class="in">
       <span class="cap mut eb">Tu pedido</span><h2>Rastrea tu envío</h2>
-      <p class="lead">Cuando despachamos tu cámara te mandamos el número de guía por WhatsApp o Instagram. Escríbelo aquí y te mostramos por dónde va, directo en Interrapidísimo.</p>
+      <p class="lead">Cuando despachamos tu cámara te mandamos el número de guía por WhatsApp o Instagram. Escoge la transportadora, escríbelo aquí y te mostramos por dónde va.</p>
+      <div class="transp" id="transp" role="group" aria-label="Transportadora"><button type="button" data-transp="inter" aria-pressed="true"><img src="iconos/inter.svg" alt="" width="34" height="34">Interrapidísimo</button><button type="button" data-transp="coordinadora" aria-pressed="false"><img src="iconos/coordinadora.png" alt="" width="34" height="34">Coordinadora</button></div>
       <form class="track" id="track" novalidate><input id="guia" inputmode="numeric" autocomplete="off" placeholder="Número de guía" aria-label="Número de guía"><a class="btn" id="track-go" href="https://siguetuenvio.interrapidisimo.com/" target="_blank" rel="noopener">Rastrear</a></form>
-      <div class="tsteps"><span><b>1</b>Escribe tu número de guía</span><span><b>2</b>Toca Rastrear</span><span><b>3</b>Mira por dónde va tu cámara</span></div>
+      <div class="tsteps"><span><b>1</b>Escoge la transportadora y escribe tu guía</span><span><b>2</b>Toca Rastrear</span><span><b>3</b>Mira por dónde va tu cámara</span></div>
     </div>
   </section>
 
@@ -771,7 +776,15 @@ $("#par").addEventListener("submit", e => { e.preventDefault(); $("#par-q").blur
 $("#par-q").addEventListener("input", sugerir);
 $("#par-tipos").innerHTML = TIPOS_PAR.map((x, i) => '<button type="button" data-partipo="' + i + '" aria-pressed="false">' + x[0] + "</button>").join("");
 
-const trackURL = () => "https://siguetuenvio.interrapidisimo.com/" + ($("#guia").value || "").replace(/\D/g, "");
+const RASTREO = {inter:"https://siguetuenvio.interrapidisimo.com/", coordinadora:"https://coordinadora.com/rastreo/rastreo-de-guia/detalle-de-rastreo-de-guia/?guia="};
+let transp = "inter";
+const trackURL = () => RASTREO[transp] + ($("#guia").value || "").replace(/\D/g, "");
+$("#transp").addEventListener("click", e => {
+  const b = e.target.closest("[data-transp]"); if (!b) return;
+  transp = b.dataset.transp;
+  document.querySelectorAll("[data-transp]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+  $("#track-go").href = trackURL();
+});
 document.getElementById("track").addEventListener("submit", e => { e.preventDefault(); document.getElementById("track-go").click(); });
 document.getElementById("guia").addEventListener("input", () => { document.getElementById("track-go").href = trackURL(); });
 document.addEventListener("click", e => {
