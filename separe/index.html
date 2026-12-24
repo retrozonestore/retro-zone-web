@@ -76,6 +76,19 @@ input[aria-invalid=true]{border-color:var(--err)}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:11px 16px;border-radius:14px;font-size:14px;max-width:calc(100% - 32px);text-align:center;z-index:9}
 textarea.copy{width:100%;min-height:200px;font:14px/1.5 ui-monospace,Menlo,monospace;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:12px;padding:12px}
 @media(prefers-reduced-motion:no-preference){.label dd{transition:opacity .2s}}
+.cat{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin:0 0 10px}
+.cat button{display:grid;align-content:start;gap:6px;padding:6px 6px 9px;border:1px solid var(--line);border-radius:14px;background:var(--field);color:var(--ink);font:500 13px/1.25 Inter,system-ui,sans-serif;text-align:center;cursor:pointer;overflow-wrap:anywhere}
+.ft{display:block;aspect-ratio:1/1;border-radius:10px;background:#fff;overflow:hidden}
+.ft img{display:block;width:100%;height:100%;object-fit:cover}
+.sel{display:flex;align-items:center;gap:14px;padding:10px;margin:0 0 10px;border:1px solid var(--accent);border-radius:16px;background:var(--soft)}
+.val{display:block;margin-top:3px;font-weight:700;color:var(--accent);white-space:nowrap}
+.sel .ft{flex:0 0 112px}
+.sel b{display:block;flex:1;overflow-wrap:anywhere}
+.sel button,.mas{min-height:44px;padding:0 10px;border:0;background:none;color:var(--accent);font:600 14px Inter,system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.mas{display:block;margin:0 auto 12px}
+@media(max-width:400px){.sel .ft{flex-basis:88px}}
+.cuenta{margin:-4px 0 16px;padding:12px 14px;border-radius:14px;background:var(--soft);font-size:15px}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -101,8 +114,15 @@ textarea.copy{width:100%;min-height:200px;font:14px/1.5 ui-monospace,Menlo,monos
         </fieldset>
         <fieldset>
           <legend>Tu separe</legend>
-          <label class="f" for="producto"><span>¿Qué cámara vas a separar? <em>(el nombre o el color, como la recuerdes)</em></span><input id="producto" name="producto" type="text" placeholder="Ej. Sony T200 rosada" required></label>
+          <div id="prods" hidden>
+            <p class="q">Toca la foto de la cámara que quieres separar</p>
+            <div id="sel" aria-live="polite"></div>
+            <div class="cat" id="cat" role="group" aria-label="Cámaras disponibles"></div>
+            <button class="mas" type="button" id="mas" hidden></button>
+          </div>
+          <label class="f" for="producto" id="prod-f"><span id="prod-lab">¿Qué cámara vas a separar? <em>(el nombre o el color, como la recuerdes)</em></span><input id="producto" name="producto" type="text" placeholder="Ej. Sony T200 rosada" required></label>
           <label class="f" for="abono"><span>¿Cuánto abonaste?</span><input id="abono" name="abono" type="text" inputmode="numeric" autocomplete="off" placeholder="$ 150.000" required></label>
+          <p class="cuenta" id="cuenta" hidden></p>
           <p class="q" id="q-canal">¿Por dónde nos escribiste?</p>
           <div class="opts" role="radiogroup" aria-labelledby="q-canal">
             <label class="opt"><input type="radio" name="canal" value="WhatsApp">WhatsApp</label>
@@ -130,6 +150,67 @@ const nf = new Intl.NumberFormat("es-CO", {maximumFractionDigits:0});
 const ICON_WA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 0 1-11.8 7L4 20l1-4.1A8 8 0 1 1 20 12z"/><path d="M9 9.5c.3 2.4 2.1 4.2 4.5 4.6l1-1.1 1.6.7-.3 1.4"/></svg>';
 const ICON_IG = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.6"/></svg>';
 let tt = null;
+
+/* Cámaras con foto: salen del mismo catálogo de la página. Si no carga, queda la casilla de escribir. */
+const FB = "https://firestore.googleapis.com/v1/projects/retro-zone-store/databases/(default)/documents/", FBK = "?key=AIzaSyCuSgJT5emwGKrw3pbL9bmO8u78Gw95T0E";
+let CAT = [], SEL = null, todas = false;
+const llano = x => String(x || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+async function fbGet(path){
+  const c = new AbortController(), t = setTimeout(() => c.abort(), 8000);
+  try{ const r = await fetch(FB + path + FBK, {signal:c.signal}); return r.ok ? (await r.json()).fields : null; }
+  catch(e){ return null; } finally{ clearTimeout(t); }
+}
+function foto(p){
+  const caja = document.createElement("span"); caja.className = "ft";
+  const id = p && p.f; if (!id) return caja;
+  const im = new Image(); im.loading = "lazy"; im.alt = ""; im.style.visibility = "hidden"; im.onload = () => im.style.visibility = "";
+  // Foto nueva que todavía no está como archivo: se trae de Firebase.
+  im.onerror = async () => { im.onerror = () => im.remove(); const a = await fbGet("thumbs/" + id), v = a && a.t ? a.t.stringValue : ((await fbGet("fotos/" + id) || {}).d || {}).stringValue; if (v) im.src = v; else im.remove(); };
+  im.src = "../fotos/" + encodeURIComponent(id) + ".jpg";
+  caja.append(im); return caja;
+}
+function valor(p){
+  const s = document.createElement("span"); s.className = "val";
+  s.textContent = "$ " + String(p.v).replace(/\B(?=(\d{3})+$)/g, "."); return s;
+}
+const pesos = n => "$ " + nf.format(n);
+function pintaSel(){
+  const box = $("#sel"), p = SEL; box.textContent = "";
+  if (p){
+    const d = document.createElement("div"), b = document.createElement("b"), q = document.createElement("button");
+    d.className = "sel"; b.textContent = p.n; if (p.v) b.append(valor(p));
+    q.type = "button"; q.textContent = "Cambiar"; q.dataset.quitar = "1";
+    d.append(foto(p), b, q); box.append(d);
+  }
+  const lista = p ? [] : (todas ? CAT : CAT.slice(0, 6)), cat = $("#cat"), mas = $("#mas"); cat.textContent = "";
+  lista.forEach(x => { const b = document.createElement("button"), n = document.createElement("span"); b.type = "button"; b.dataset.prod = x.id; n.textContent = x.n; if (x.v) n.append(valor(x)); b.append(foto(x), n); cat.append(b); });
+  cat.style.display = lista.length ? "" : "none";
+  mas.hidden = !!p || todas || CAT.length <= 6; mas.textContent = "Ver todas (" + CAT.length + ")";
+  $("#prod-f").hidden = !!p;
+  cuenta();
+}
+function cuenta(){
+  const c = $("#cuenta"), a = +form.elements.abono.value.replace(/[^\d]/g, "") || 0; c.hidden = !(SEL && SEL.v); if (c.hidden) return;
+  const mitad = Math.round(SEL.v / 2);
+  form.elements.abono.placeholder = pesos(mitad);
+  c.textContent = !a ? "La mitad de " + pesos(SEL.v) + " es " + pesos(mitad) + "."
+    : a >= SEL.v ? "Con ese abono queda pagada completa."
+    : "Te quedan por pagar " + pesos(SEL.v - a) + (a < mitad ? ". Para separarla se necesita la mitad: " + pesos(mitad) + "." : ", máximo en una semana.");
+}
+async function cargarCat(){
+  let d = null;
+  const f = await fbGet("publico/catalogo");
+  try{ d = JSON.parse(f.json.stringValue); }catch(e){}
+  if (!d || !d.camaras) return;
+  CAT = d.camaras.filter(c => c.tipo !== "Accesorio").map(c => ({id:String(c.id), n:((c.marca || "") + " " + (c.modelo || "")).trim(), v:Number(c.precio) || 0, f:((/fotos\/([\w-]+)\.jpg$/.exec((c.fotos || [])[0] || "")) || [])[1]}));
+  if (!CAT.length) return;
+  // Si ya la había escogido (o escrito tal cual), queda puesta, siempre que siga disponible.
+  const w = llano(form.elements.producto.value).trim(), ya = CAT.filter(p => w && llano(p.n) === w);
+  if (ya.length === 1 && !SEL) SEL = ya[0];
+  $("#prods").hidden = false;
+  $("#prod-lab").innerHTML = "¿No la ves en las fotos? Escríbela";
+  pintaSel();
+}
 
 function vals(){
   const v = {};
@@ -205,6 +286,8 @@ async function sendNow(v){
     const done = $("#done");
     done.innerHTML = '<div class="done"><h2>¡Listo! Recibimos tu separe 💛</h2><p>Apenas confirmemos tu abono te escribimos por WhatsApp. Tu cámara queda apartada a tu nombre.</p><textarea class="copy" id="msg" readonly hidden></textarea></div>';
     $("#msg").value = msg;
+    // Cuando le pidamos los datos de envío, encuentra lo suyo ya escrito.
+    try{ const d = JSON.parse(localStorage.getItem("rz-envio") || "{}"); ["nombre","cedula","celular","ig","canal"].forEach(k => { if (v[k]) d[k] = v[k]; }); d.pago = "Plan separe"; d.sel = []; d.producto = v.producto; localStorage.setItem("rz-envio", JSON.stringify(d)); }catch(e){}
     form.hidden = true; done.hidden = false;
     done.scrollIntoView({behavior:"auto", block:"start"});
     if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({path: "formulario enviado: " + location.pathname.replace(/\//g, ""), title: "Formulario enviado", event: true});
@@ -233,7 +316,7 @@ async function copy(text, okMsg){
 
 form.addEventListener("input", e => {
   const el = e.target;
-  if (el.name === "abono"){ const n = el.value.replace(/[^\d]/g, ""); el.value = n ? "$ " + nf.format(+n) : ""; }
+  if (el.name === "abono"){ const n = el.value.replace(/[^\d]/g, ""); el.value = n ? "$ " + nf.format(+n) : ""; cuenta(); }
   if (el.getAttribute("aria-invalid") === "true" && el.value.trim()) setErr(el, "");
   preview();
 });
@@ -248,6 +331,10 @@ form.addEventListener("submit", e => {
   sendNow(v);
 });
 document.addEventListener("click", e => {
+  const pr = e.target.closest("[data-prod]");
+  if (pr){ SEL = CAT.find(x => x.id === pr.dataset.prod) || null; form.elements.producto.value = SEL ? SEL.n : ""; setErr(form.elements.producto, ""); pintaSel(); preview(); }
+  if (e.target.closest("[data-quitar]")){ SEL = null; form.elements.producto.value = ""; pintaSel(); preview(); }
+  if (e.target.closest("#mas")){ todas = true; pintaSel(); }
   if (e.target.closest("#retry")){ $("#done").hidden = true; form.hidden = false; sendNow(vals()); }
   if (e.target.closest("#copy")) copy($("#msg").value, "Mensaje copiado");
   if (e.target.closest("#edit")){ $("#done").hidden = true; form.hidden = false; form.elements.nombre.focus(); }
@@ -261,6 +348,7 @@ try{
   }
 }catch(e){}
 preview();
+cargarCat();
 }
 </script>
 <script>

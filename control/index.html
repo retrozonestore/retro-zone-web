@@ -88,6 +88,11 @@
       var d = function () { f(navigator.onLine !== false); };
       window.addEventListener('online', d); window.addEventListener('offline', d); d();
     };
+    // Leer la foto de una guía: los lectores se bajan solo la primera vez que se usan.
+    window.rzLeerGuia = async function (bytes) {
+      if (!window.rzLeerGuiaYa) await new Promise(function (ok, no) { var s = document.createElement('script'); s.src = 'leer/leer.js'; s.onload = ok; s.onerror = no; document.head.append(s); });
+      return window.rzLeerGuiaYa(bytes);
+    };
     window.rzVersion = function (f) { if (window.rzHayNueva) f(); window.addEventListener('rz-version', function () { f(); }); };
     if ('serviceWorker' in navigator) window.addEventListener('load', function () {
       var sw = navigator.serviceWorker, tenia = !!sw.controller;
