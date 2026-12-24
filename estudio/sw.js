@@ -1,5 +1,5 @@
 // Primero lo guardado en el aparato; si no está, internet.
-const V = 'estudio-v2';
+const V = 'estudio-v3';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('estudio-v') && x !== V).map(x => caches.delete(x)))).then(() => clients.claim())));
 self.addEventListener('fetch', e => {
