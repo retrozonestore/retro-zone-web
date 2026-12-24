@@ -82,6 +82,31 @@
       } catch (e) {}
     };
   </script>
+  <script>
+    // Sin internet: sw.js guarda la app en el aparato. Aquí se registra y se avisa de la señal y de versiones nuevas.
+    window.rzConexion = function (f) {
+      var d = function () { f(navigator.onLine !== false); };
+      window.addEventListener('online', d); window.addEventListener('offline', d); d();
+    };
+    window.rzVersion = function (f) { if (window.rzHayNueva) f(); window.addEventListener('rz-version', function () { f(); }); };
+    if ('serviceWorker' in navigator) window.addEventListener('load', function () {
+      var sw = navigator.serviceWorker, tenia = !!sw.controller;
+      sw.addEventListener('controllerchange', function () {
+        if (tenia) { window.rzHayNueva = true; window.dispatchEvent(new Event('rz-version')); }
+        tenia = true;
+      });
+      sw.register('sw.js', { updateViaCache: 'none' }).then(function (reg) {
+        document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') reg.update().catch(function () {}); });
+      }).catch(function () {});
+      var guardar = function () {
+        sw.ready.then(function (reg) {
+          reg.active.postMessage({ guardar: performance.getEntriesByType('resource').map(function (r) { return r.name; }).filter(function (u) { return u.indexOf('gstatic.com/') > 0; }) });
+        });
+      };
+      setTimeout(guardar, 6000); setTimeout(guardar, 25000);
+      if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});
+    });
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>
