@@ -1,0 +1,1 @@
+Lectores gratuitos para leer la foto de la guía en el propio teléfono: Tesseract.js 7.0.0 y su motor 7.0.0 (Apache-2.0), español de tesseract (Apache-2.0/MIT) y ZXing 0.23.0 (Apache-2.0).

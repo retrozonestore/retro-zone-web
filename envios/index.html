@@ -89,6 +89,7 @@ textarea.copy{width:100%;min-height:200px;font:14px/1.5 ui-monospace,Menlo,monos
 .mas{display:block;margin:0 auto 12px}
 @media(max-width:400px){.sel .ft{flex-basis:88px}}
 @media(prefers-reduced-motion:no-preference){.label dd{transition:opacity .2s}}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -418,6 +419,15 @@ try{
     ["canal", "pago", "entrega", "transp"].forEach(k => { const r = form.querySelector("input[name=" + k + "][value=\"" + CSS.escape(d[k] || "") + "\"]"); if (r) r.checked = true; });
   }
 }catch(e){}
+// Ya había separado: el enlace que le mandamos trae la cámara (no está en el catálogo porque es suya).
+try{
+  const q = new URLSearchParams(location.search), n = (q.get("producto") || "").trim().slice(0, 80);
+  if (q.get("separe") === "1" && n){
+    SEL = [{id:"separe", n}]; abierto = false; form.elements.producto.value = "";
+    form.querySelector('input[name=pago][value="Plan separe"]').checked = true;
+    $("#prods").hidden = false; pintaSel();
+  }
+}catch(e){}
 // Si viene de pagar con Bold: deja marcado el pago y el producto.
 try{
   const q = new URLSearchParams(location.search);
@@ -428,7 +438,7 @@ try{
     r.checked = true;
   }
   const prod = (q.get("producto") || "").slice(0, 120);
-  if (prod){ form.elements.producto.value = prod; SEL = []; abierto = true; pintaSel(); }
+  if (prod && q.get("separe") !== "1"){ form.elements.producto.value = prod; SEL = []; abierto = true; pintaSel(); }
 }catch(e){}
 setMode();
 preview();
