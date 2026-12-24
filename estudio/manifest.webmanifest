@@ -1,0 +1,1 @@
+{"name": "Estudio sin fondo", "short_name": "Sin fondo", "lang": "es", "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#d5d0ca", "theme_color": "#d9321c", "icons": [{"src": "icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}, {"src": "icono-180.png", "sizes": "180x180", "type": "image/png"}]}
