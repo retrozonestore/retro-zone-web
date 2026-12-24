@@ -24,7 +24,12 @@ function b64(u) { // los datos del modelo viajan como texto base64
   return o.buffer;
 }
 let got = 0, total = 1;
+const PARTES = {"m/graph.bin": ["p/graph-0.bin"], "m/w0.bin": ["p/w0-0.bin", "p/w0-1.bin", "p/w0-2.bin", "p/w0-3.bin", "p/w0-4.bin", "p/w0-5.bin", "p/w0-6.bin", "p/w0-7.bin", "p/w0-8.bin", "p/w0-9.bin"], "m/w1.bin": ["p/w1-0.bin", "p/w1-1.bin", "p/w1-2.bin", "p/w1-3.bin", "p/w1-4.bin", "p/w1-5.bin", "p/w1-6.bin", "p/w1-7.bin", "p/w1-8.bin", "p/w1-9.bin"], "m/w2.bin": ["p/w2-0.bin", "p/w2-1.bin"], "ort/ort-wasm-simd-threaded.wasm": ["p/ort-wasm-simd-threaded-0.bin", "p/ort-wasm-simd-threaded-1.bin", "p/ort-wasm-simd-threaded-2.bin", "p/ort-wasm-simd-threaded-3.bin", "p/ort-wasm-simd-threaded-4.bin", "p/ort-wasm-simd-threaded-5.bin"], "ort/ort-wasm-simd-threaded.jsep.wasm": ["p/ort-wasm-simd-threaded-jsep-0.bin", "p/ort-wasm-simd-threaded-jsep-1.bin", "p/ort-wasm-simd-threaded-jsep-2.bin", "p/ort-wasm-simd-threaded-jsep-3.bin", "p/ort-wasm-simd-threaded-jsep-4.bin", "p/ort-wasm-simd-threaded-jsep-5.bin", "p/ort-wasm-simd-threaded-jsep-6.bin", "p/ort-wasm-simd-threaded-jsep-7.bin", "p/ort-wasm-simd-threaded-jsep-8.bin", "p/ort-wasm-simd-threaded-jsep-9.bin", "p/ort-wasm-simd-threaded-jsep-10.bin"]};
 async function file(path) {
+  const bs = []; for (const p of PARTES[path]) bs.push(await piece(p));
+  return new Blob(bs).arrayBuffer();
+}
+async function piece(path) {
   const key = 'v2/' + path, c = null;
   if (c) { got += c.byteLength ; say('prog', { got, total }); return c; }
   const r = await fetch(path);
