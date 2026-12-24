@@ -440,13 +440,13 @@ $('zip').onclick = async () => {
 /* ---------- sin internet: guarda todo en el aparato ---------- */
 (async () => {
   if (!('serviceWorker' in navigator) || !window.caches) return;
-  const L = ["./", "ia.js", "borde.js", "manifest.webmanifest", "icono-180.png", "icono-512.png", "m/info.json", "ort/ort.wasm.min.js", "ort/ort-wasm-simd-threaded.js", "ort/ort-wasm-simd-threaded.wasm", "m/graph.bin", "m/w0.bin", "m/w1.bin", "m/w2.bin"], G = ["ort/ort.webgpu.min.js", "ort/ort-wasm-simd-threaded.jsep.js", "ort/ort-wasm-simd-threaded.jsep.wasm"], off = $('off'), V = 'estudio-v1';
+  const L = ["./", "ia.js", "borde.js", "manifest.webmanifest", "icono-180.png", "icono-512.png", "m/info.json", "ort/ort.wasm.min.js", "ort/ort-wasm-simd-threaded.js", "ort/ort-wasm-simd-threaded.wasm", "m/graph.bin", "m/w0.bin", "m/w1.bin", "m/w2.bin"], G = ["ort/ort.webgpu.min.js", "ort/ort-wasm-simd-threaded.jsep.js", "ort/ort-wasm-simd-threaded.jsep.wasm"], off = $('off'), V = 'estudio-v2';
   try {
     await navigator.serviceWorker.register('sw.js'); navigator.storage?.persist?.();
     const c = await caches.open(V), all = phone ? L : [...L, ...G], miss = []; for (const u of all) if (!await c.match(u)) miss.push(u);
-    let n = 0; for (const u of miss) { off.textContent = 'Guardando para usar sin internet: ' + Math.round(n++ / miss.length * 100) + ' %. No cierres la app.'; const r = await fetch(u, { cache: 'no-cache' }); if (!r.ok) throw new Error(u + ' ' + r.status); await c.put(u, r); }
+    let n = 0; for (const u of miss) { off.textContent = 'Guardando para usar sin internet: ' + Math.round(n++ / miss.length * 100) + ' %. No cierres la app.'; for (let t = 1; ; t++) { try { const r = await fetch(u, { cache: 'no-cache' }); if (!r.ok) throw new Error('respuesta ' + r.status); const b = await r.blob(); await c.put(u, new Response(b, { headers: { 'Content-Type': r.headers.get('Content-Type') || 'application/octet-stream' } })); break; } catch (e) { if (t > 2) { const q = await navigator.storage?.estimate?.().catch(() => null); throw new Error(u + ': ' + e.name + ' ' + e.message + (q ? ' [' + Math.round(q.usage / 1e6) + ' de ' + Math.round(q.quota / 1e6) + ' MB]' : '')); } await new Promise(k => setTimeout(k, 1500 * t)); } } }
     off.textContent = ''; if (miss.length) toast('Lista: ya puedes usarla sin internet.');
-  } catch (e) { console.error(e); off.textContent = navigator.onLine ? 'No se pudo guardar completa. Ábrela otra vez con wifi.' : ''; }
+  } catch (e) { console.error(e); off.textContent = navigator.onLine ? 'No se pudo guardar completa. Ábrela otra vez con wifi. (' + e.message + ')' : ''; }
 })();
 strip(); panel(); draw();
 store(s => s.getAll()).then(async l => { for (const r of l) await loadBg(r).catch(() => {}); rolls(); draw(); }).catch(() => {});
