@@ -1,0 +1,15 @@
+@fontsource-variable/figtree: Copyright 2022 The Figtree Project Authors (https://github.com/erikdkennedy/figtree)
+@fontsource/anton: Copyright 2020 The Anton Project Authors (https://github.com/googlefonts/AntonFont.git)
+@fontsource/archivo-black: Copyright 2017 The Archivo Black Project Authors (https://github.com/Omnibus-Type/ArchivoBlack)
+@fontsource/bebas-neue: Copyright © 2010 by Dharma Type.
+@fontsource/caveat: Copyright 2014 The Caveat Project Authors (https://github.com/googlefonts/caveat)
+@fontsource/great-vibes: Copyright 2015 The Great Vibes Pro Project Authors (https://github.com/googlefonts/great-vibes)
+@fontsource/monoton: Copyright (c) 2011 by vernon adams (vern@newtypography.co.uk),
+@fontsource/pacifico: Copyright 2018 The Pacifico Project Authors (https://github.com/googlefonts/Pacifico)
+@fontsource/permanent-marker: 
+@fontsource/playfair-display: Copyright 2017 The Playfair Display Project Authors (https://github.com/clauseggers/Playfair-Display), with Reserved Font Name "Playfair Display"
+@fontsource/poppins: Copyright 2020 The Poppins Project Authors (https://github.com/itfoundry/Poppins)
+@fontsource/vt323: Copyright 2011, The VT323 Project Authors (peter.hull@oikoi.com)
+@fontsource/abril-fatface: Copyright (c) 2011, TypeTogether (www.type-together.com), 
+
+Licencia: SIL Open Font License 1.1, https://openfontlicense.org (Permanent Marker: Apache License 2.0)

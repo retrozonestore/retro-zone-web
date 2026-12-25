@@ -1,4 +1,6 @@
 // La inteligencia de la app: analiza cuadros y audio, y arma propuestas. No toca la pantalla ni la red.
+import { FILTERS } from './color.js';
+import { CUTS, EFFECTS } from './fx.js';
 export const clamp = (v, a, b) => Math.min(Math.max(v, a), b);
 const sum = a => a.reduce((x, y) => x + y, 0);
 const median = a => [...a].sort((x, y) => x - y)[a.length >> 1];
@@ -234,9 +236,8 @@ export function findings(p) {
     ...(p.look.warm > .06 ? ['cálido'] : p.look.warm < -.04 ? ['frío'] : [])].join(', ')]);
   return out;
 }
-export const TRANSITIONS = { corte: 'Corte', disolver: 'Disolver', negro: 'Fundido a negro', blanco: 'Destello', deslizar: 'Deslizar', subir: 'Subir', zoom: 'Zoom', barrido: 'Barrido' };
-export const TR_TIME = { corte: 0, disolver: .5, negro: .5, blanco: .25, deslizar: .35, subir: .35, zoom: .35, barrido: .35 };
-export const FILTERS = { original: 'Original', cine: 'Cine', lujo: 'Lujo', calido: 'Cálido', frio: 'Frío', vintage: 'Vintage', digital: 'Cámara digital 2000', mono: 'Blanco y negro', vibrante: 'Vibrante', mate: 'Mate' };
+export const TRANSITIONS = Object.fromEntries(Object.entries(CUTS).map(([k, v]) => [k, v[0]])), TR_TIME = Object.fromEntries(Object.entries(CUTS).map(([k, v]) => [k, v[1]]));
+export { FILTERS };
 const st = (name, info, duration, shots, transitions, onBeat, zoomIn, zoomOut, look, textY, template, filter = 'original') =>
   ({ name, info, duration, shots, transitions, onBeat, zoomIn, zoomOut, pan: 0, bpm: null, look: look && { luma: look[0], contrast: look[1], sat: look[2], warm: look[3] }, textY, template, filter });
 export const STYLES = {
@@ -270,7 +271,18 @@ export const focusOf = (a, s, len) => { const l = a ? within(a, s, len) : []; re
 // ── Proyecto ─────────────────────────────────────────────────────────────
 export const ASPECTS = { '9:16': [1080, 1920], '4:5': [1080, 1350], '1:1': [1080, 1080], '16:9': [1920, 1080] };
 export const newClip = (asset, s, d) => ({ id: uid(), asset, s, d, rate: 1, x: 0, y: 0, scale: 1, filter: 'original', adj: {}, fx: 'no', tr: 'corte', trd: 0, vol: 1 });
-export const newProject = name => ({ id: uid(), name, aspect: '9:16', clips: [], texts: [], music: null, assets: {}, updated: Date.now() });
+export const newProject = name => ({ id: uid(), name, aspect: '9:16', clips: [], texts: [], layers: [], fx: [], sounds: [], grade: { filter: 'original', adj: {} }, music: null, assets: {}, updated: Date.now() });
+/** Completa los proyectos hechos antes de que existieran capas, efectos y sonidos. */
+export function norm(p) { for (const k of ['layers', 'fx', 'sounds']) p[k] ||= []; p.grade ||= { filter: 'original', adj: {} }; return p; }
+/** Posición de un elemento en el segundo l desde que aparece, con sus fotogramas clave. */
+export const KEYS = ['x', 'y', 'scale', 'rot', 'op'];
+export function pose(o, l) {
+  const base = { x: o.x || 0, y: o.y || 0, scale: o.scale ?? 1, rot: o.rot || 0, op: o.op ?? 1 }, k = o.kf; if (!k?.length) return base;
+  if (l <= k[0].t) return { ...base, ...k[0] }; const n = k.at(-1); if (l >= n.t) return { ...base, ...n };
+  const i = k.findIndex(q => q.t > l) - 1, a = k[i], b = k[i + 1], x = (l - a.t) / Math.max(1e-4, b.t - a.t), e = x * x * (3 - 2 * x), out = {}; for (const q of KEYS) out[q] = a[q] + (b[q] - a[q]) * e; return out;
+}
+/** Guarda la posición actual como fotograma clave (o cambia el que ya esté ahí). */
+export function setKey(o, l, patch = {}) { const v = { ...pose(o, l), ...patch, t: l }, k = (o.kf || []).filter(q => Math.abs(q.t - l) > .05); k.push({ t: l, ...Object.fromEntries(KEYS.map(q => [q, v[q]])) }); o.kf = k.sort((a, b) => a.t - b.t); }
 export const len = c => c.d / c.rate;
 /** Inicio de cada clip y duración total. */
 export function layout(p) { let t = 0; const at = p.clips.map(c => { const v = t; t += len(c); return v; }); return { at, total: t }; }
@@ -348,8 +360,11 @@ export function propose({ base, style, target, texts, variant }) {
   });
   const fx = kinds.filter(k => k !== 'corte').length; notes.push(fx ? `${fx} transiciones con efecto y ${kinds.length - fx} cortes directos.` : 'Solo cortes directos.');
   if (p.music) notes.push('Bajé el sonido original para que se oiga la música.');
-  p.texts = placeTexts(texts, style, p); return { project: p, notes };
+  p.texts = placeTexts(texts, style, p); dress(p, style); if (p.fx.length) notes.push(`Agregué el efecto «${EFFECTS[p.fx[0].kind][0]}» para dar ambiente. Lo puedes quitar en la línea de tiempo.`); return { project: p, notes };
 }
+/** Efecto de ambiente que acompaña a algunos estilos. */
+function dress(p, style) { norm(p); const k = style === STYLES.nostalgia ? 'digicam' : style === STYLES.lujo ? 'brillo' : null, total = layout(p).total; p.fx = p.fx.filter(f => !f.auto); if (k && total) p.fx.push(newFx(k, 0, total, { auto: 1, amt: k === 'brillo' ? .3 : .6 })); }
+export const newFx = (kind, start, dur, o) => ({ id: uid(), kind, start, dur, amt: EFFECTS[kind][2], ...o });
 export function placeTexts(list, style, p) {
   const texts = list.map(t => t.trim()).filter(Boolean), { at, total } = layout(p), slot = total / Math.max(1, texts.length), out = [];
   texts.forEach((text, i) => {
@@ -363,12 +378,13 @@ export function placeTexts(list, style, p) {
 export function splitAt(p, t) {
   const { at } = layout(p), i = p.clips.findIndex((c, k) => t > at[k] + .05 && t < at[k] + len(c) - .05); if (i < 0) return -1;
   const a = p.clips[i], cut = (t - at[i]) * a.rate, b = { ...structuredClone(a), id: uid(), s: a.s + cut, d: a.d - cut, tr: 'corte', trd: 0 };
-  a.d = cut; p.clips.splice(i + 1, 0, b); return i + 1;
+  if (a.kf?.length) { const l = cut / a.rate, v = pose(a, l), key = t => ({ t, ...Object.fromEntries(KEYS.map(k => [k, v[k]])) }); b.kf = [key(0), ...a.kf.filter(k => k.t > l + .05).map(k => ({ ...k, t: k.t - l }))]; a.kf = [...a.kf.filter(k => k.t < l - .05), key(l)]; }
+  b.ain = 'no'; a.aout = 'no'; a.d = cut; p.clips.splice(i + 1, 0, b); return i + 1;
 }
 export function limitTo(p, max) {
   const { at } = layout(p); p.clips = p.clips.filter((c, i) => at[i] < max - .2);
   const i = p.clips.length - 1; if (i >= 0 && at[i] + len(p.clips[i]) > max) p.clips[i].d = (max - at[i]) * p.clips[i].rate;
-  p.texts = p.texts.filter(t => t.start < max - .2); for (const t of p.texts) t.dur = Math.min(t.dur, max - t.start);
+  for (const k of ['texts', 'layers', 'fx', 'sounds']) { if (!p[k]) continue; p[k] = p[k].filter(t => t.start < max - .2); for (const t of p[k]) t.dur = Math.min(t.dur, max - t.start); }
 }
 export function syncToBeat(p) {
   const g = p.music && p.assets[p.music.asset].beats; if (!g || g.confidence < .12) return -1;
@@ -397,11 +413,11 @@ export function restyle(p, style) {
   for (const c of p.clips) { const n = len(c) > Math.max(avg * 1.8, .8) ? clamp(Math.round(len(c) / avg), 2, 40) : 1; for (let i = 0; i < n; i++) out.push({ ...structuredClone(c), id: i ? uid() : c.id, d: c.d / n, s: c.s + c.d / n * i }); }
   const kinds = transitionPlan(style, Math.max(0, out.length - 1), 'fiel'), z = quota(style.zoomIn, out.length);
   out.forEach((c, i) => { c.fx = z.has(i) ? 'acercar' : 'no'; c.filter = style.filter; c.tr = i ? kinds[i - 1] : 'corte'; c.trd = i ? Math.min(TR_TIME[c.tr], len(c) * .4) : 0; const a = p.assets[c.asset]; if (style.look && a.study) c.adj = adjustToward(a.study.look, style.look); });
-  p.clips = out; for (const t of p.texts) t.tpl = style.template;
+  p.clips = out; for (const t of p.texts) t.tpl = style.template; dress(p, style);
 }
 
 // ── Asistente ────────────────────────────────────────────────────────────
-export const EXAMPLES = ['Haz que parezca un anuncio de lujo', 'Corta las partes aburridas', 'Sincroniza los cortes con la música', 'Máximo 20 segundos', 'Agrega el texto “Disponible hoy”', 'Blanco y negro'];
+export const EXAMPLES = ['Haz que parezca un anuncio de lujo', 'Corta las partes aburridas', 'Sincroniza los cortes con la música', 'Máximo 20 segundos', 'Agrega el texto “Disponible hoy”', 'Ponle fugas de luz y grano'];
 /** Aplica una instrucción en español. Devuelve lo que hizo; si no entiende, lo dice. */
 export function instruct(p, input, reference) {
   const quoted = [...input.matchAll(/[“"«]([^”"»]{1,120})[”"»]/g)].map(m => m[1].trim()).filter(Boolean); let bare = input; for (const q of quoted) bare = bare.replace(q, ' ');
@@ -420,6 +436,9 @@ export function instruct(p, input, reference) {
   if (has('sin transiciones', 'solo cortes')) { for (const c of p.clips) { c.tr = 'corte'; c.trd = 0; } done.push('Dejé solo cortes directos.'); }
   if (has('sonido original', 'silencia los videos')) { for (const c of p.clips) c.vol = 0; done.push('Silencié el sonido de los videos.'); }
   if (has('sincroniz', 'al ritmo', 'con la musica', 'al beat')) { const n = p.music ? syncToBeat(p) : -2; done.push(n === -2 ? 'Primero agrega música.' : n < 0 ? 'No encontré un pulso claro en esa música.' : `Ajusté ${n} cortes al pulso.`); }
+  const named = [['digicam', 'fecha', 'digicam'], ['vhs', 'vhs', 'cinta'], ['super8', 'super 8', 'super ocho'], ['grano', 'grano'], ['tv', 'tele vieja', 'televisor'], ['brillo', 'brillo', 'glow'], ['sueno', 'sueno', 'sonad'], ['fuga', 'fuga de luz', 'fugas de luz'], ['destellos', 'destello', 'chispas'], ['bokeh', 'bokeh', 'luces de fondo'], ['glitch', 'glitch', 'falla'], ['pixel', 'pixel'], ['barras', 'barras'], ['marco', 'marco'], ['neon', 'neon'], ['comic', 'comic'], ['lluvia', 'lluvia'], ['nieve', 'nieve'], ['corazones', 'corazones'], ['confeti', 'confeti'], ['espejo', 'espejo'], ['triple', 'pantalla triple'], ['sacudida', 'sacudida'], ['pulso', 'pulso']];
+  if (has('quita los efectos', 'sin efectos', 'quitar efectos')) { norm(p).fx = []; done.push('Quité los efectos.'); }
+  else if (!has('nostalgi', 'lujo')) for (const [k, ...w] of named) if (has(...w)) { norm(p).fx = p.fx.filter(f => f.kind !== k); p.fx.push(newFx(k, 0, layout(p).total)); done.push(`Agregué el efecto ${EFFECTS[k][0]} a todo el video.`); }
   const m = t.match(/(\d+(?:[.,]\d+)?)\s*(segundos?|segs?|s|minutos?|min)\b/);
   if (m) { const s = parseFloat(m[1].replace(',', '.')) * (m[2][0] === 'm' ? 60 : 1), now = layout(p).total; if (now > s) { limitTo(p, s); done.push(`Quedó en ${Math.round(layout(p).total)} segundos.`); } else done.push(`Ya dura menos de ${Math.round(s)} segundos.`); }
   return done.length ? done : ['No entendí esa instrucción. Prueba con una de los ejemplos.'];
