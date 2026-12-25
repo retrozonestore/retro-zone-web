@@ -35,14 +35,14 @@ function limpio(I, w1, w, h, R2) {
   for (const a of I) { const o = new Float32Array(N); for (let i = 0; i < N; i++) o[i] = a[i] * w1[i]; const b = box(o, w, h, R2); for (let i = 0; i < N; i++) b[i] = ww[i] > .004 ? b[i] / ww[i] : -1; F.push(b); }
   return F;
 }
-function coef(low, w, h, m, n) {
+function coef(low, w, h, m, mw, mh) {
   const N = w * h, I = [0, 1, 2].map(() => new Float32Array(N)), p = new Float32Array(N);
   for (let y = 0; y < h; y++) {
-    const fy = Math.max(0, Math.min(n - 1.001, (y + .5) * n / h - .5)), y0 = fy | 0, ty = fy - y0;
+    const fy = Math.max(0, Math.min(mh - 1.001, (y + .5) * mh / h - .5)), y0 = fy | 0, ty = fy - y0;
     for (let x = 0; x < w; x++) {
-      const i = y * w + x, fx = Math.max(0, Math.min(n - 1.001, (x + .5) * n / w - .5)), x0 = fx | 0, tx = fx - x0, k = y0 * n + x0;
-      const v = ((m[k] * (1 - tx) + m[k + 1] * tx) * (1 - ty) + (m[k + n] * (1 - tx) + m[k + n + 1] * tx) * ty) / 255;
-      p[i] = Math.max(0, Math.min(1, (v - .06) / .8));
+      const i = y * w + x, fx = Math.max(0, Math.min(mw - 1.001, (x + .5) * mw / w - .5)), x0 = fx | 0, tx = fx - x0, k = y0 * mw + x0;
+      const v = ((m[k] * (1 - tx) + m[k + 1] * tx) * (1 - ty) + (m[k + mw] * (1 - tx) + m[k + mw + 1] * tx) * ty) / 255;
+      p[i] = v;
       I[0][i] = low[i * 4] / 255; I[1][i] = low[i * 4 + 1] / 255; I[2][i] = low[i * 4 + 2] / 255;
     }
   }
@@ -51,8 +51,8 @@ function coef(low, w, h, m, n) {
   const F = limpio(I, w1, w, h, r * 2 + 1);
   return { A: A.map(a => box(a, w, h, r)), F, w, h };
 }
-function recorte({ id, full, W, H, low, w, h, m, n }) {
-  const px = new Uint8ClampedArray(full), C = coef(new Uint8ClampedArray(low), w, h, new Uint8Array(m), n);
+function recorte({ id, full, W, H, low, w, h, m, mw, mh }) {
+  const px = new Uint8ClampedArray(full), C = coef(new Uint8ClampedArray(low), w, h, new Uint8Array(m), mw, mh);
   const [a, b, c, d] = C.A, [fr, fg, fb] = C.F, L = 1 / 255;
   for (let y = 0; y < H; y++) {
     const gy = Math.max(0, Math.min(h - 1.001, (y + .5) * h / H - .5)), y0 = gy | 0, ty = gy - y0;

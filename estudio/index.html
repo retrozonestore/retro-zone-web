@@ -70,7 +70,7 @@ h1{font-size:20px;line-height:1.05;margin:0 auto 0 0;font-weight:700}
     </svg>
     <span><b>Mete tus fotos aquí</b>Toca para escogerlas. En el Mac también puedes arrastrarlas o pegarlas.</span>
   </button>
-  <div id="fix" hidden><span id="fixt"></span><button id="fm">Menos</button><button id="fp">Más</button><button id="fu">Deshacer</button></div>
+  <div id="fix" hidden><span id="fixt"></span><button id="fo">Otro objeto</button><button id="fk">Está bien</button><button id="fm">Menos</button><button id="fp">Más</button><button id="fu">Deshacer</button></div>
   <div id="busy" role="status" hidden><span id="bt"></span><small id="bs"></small><div id="bar"><i></i></div></div>
 </main>
 
@@ -98,12 +98,13 @@ summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weig
   <div id="tabs" class="seg" role="group" aria-label="Herramientas"></div>
   <section data-s="fondo"><h2>Fondo</h2><div id="rolls"></div><p class="hint" id="mh" hidden>Tus fondos se guardan en este aparato. <button id="bgdel" hidden>Borrar este fondo</button></p></section>
   <section data-s="formato"><h2>Formato</h2><div class="seg" id="fmt"></div>
+    <label class="sl">Margen<input id="mg" type="range" min="3" max="40" value="10"></label>
     <label class="sl">Tamaño<input id="zoom" type="range" min="-100" max="100" value="0"></label>
-    <button id="center">Centrar</button><p class="hint">Arrastra el objeto para moverlo. Pellizca o usa la rueda para agrandarlo.</p></section>
+    <button id="center">Centrar</button><p class="hint">El margen deja aire parejo alrededor del objeto en todas las fotos. Arrástralo para moverlo; pellizca o usa la rueda para agrandarlo.</p></section>
   <section data-s="sombra"><h2>Sombra</h2><div class="seg" id="shd"></div>
     <label class="sl">Fuerza<input id="shs" type="range" min="10" max="100" value="45"></label></section>
   <section data-s="retocar"><h2>Retocar el recorte</h2>
-    <p class="hint" style="margin-top:0">Toca una parte y la IA la encuentra completa. Si es larga, pásale el dedo por encima.</p>
+    <p class="hint" id="rh" style="margin-top:0"></p>
     <div class="seg" id="brs" style="margin-top:10px"></div>
     <details id="mano"><summary>Pincel a mano</summary><div class="seg" id="brm"></div>
     <label class="sl">Grosor<input id="brz" type="range" min="4" max="100" value="30"></label></details>
@@ -153,7 +154,7 @@ const mem = { get(k, d) { try { return JSON.parse(localStorage.getItem('esf-' + 
 const mk = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; };
 const X = (c, r) => c.getContext('2d', r ? { willReadFrequently: true } : undefined);
 const items = []; let cur = null, tab = 'fondo', brush = '', view = { s: 1, x: 0, y: 0 }, peek = false, nid = 1, bgs = [];
-let last = { bg: 'none', f: 'orig', sh: 'no', ss: 45, ...mem.get('style', {}) };
+let last = { bg: 'none', f: 'fit', sh: 'no', ss: 45, mg: 10, ...mem.get('style2', {}) };
 let toastT; const toast = m => { $('toast').textContent = m; $('toast').hidden = false; clearTimeout(toastT); toastT = setTimeout(() => $('toast').hidden = true, 5000); };
 
 /* ---------- fondos ---------- */
@@ -189,95 +190,127 @@ $('bgfile').onchange = async e => {
 $('bgdel').onclick = () => { const id = cur?.set.bg.slice(4); bgs = bgs.filter(b => b.id !== id); store(s => s.delete(id)).catch(() => {}); items.forEach(i => { if (i.set.bg === 'img:' + id) i.set.bg = 'none'; }); style({ bg: 'none' }); };
 
 /* ---------- opciones ---------- */
-const FM = [['orig', 'Original'], ['fit', 'Ajustado'], ['1', '1:1'], ['.8', '4:5'], ['.5625', '9:16'], ['1.7778', '16:9']], SH = [['no', 'Sin sombra'], ['fl', 'Suave'], ['pi', 'En el piso']], BR = [['E', 'Quitar parte'], ['R', 'Recuperar parte'], ['', 'Mover']], BM = [['e', 'Borrar'], ['r', 'Recuperar']];
+const FM = [['fit', 'Centrado'], ['orig', 'Como la foto'], ['1', '1:1'], ['.8', '4:5'], ['.5625', '9:16'], ['1.7778', '16:9']], SH = [['no', 'Sin sombra'], ['fl', 'Suave'], ['pi', 'En el piso']], BR = [['O', 'Marcar objeto'], ['E', 'Quitar parte'], ['R', 'Recuperar parte'], ['', 'Mover']], BM = [['e', 'Borrar'], ['r', 'Recuperar']];
 const seg = (id, list, val, fn) => { $(id).innerHTML = list.map(([v, n]) => `<button data-v="${v}" aria-pressed="${v === val}">${n}</button>`).join(''); $(id).onclick = e => { const b = e.target.closest('[data-v]'); if (b) fn(b.dataset.v); }; };
 function panel() {
   const s = cur ? cur.set : last;
   rolls(); seg('fmt', FM, s.f, v => style({ f: v, dx: 0, dy: 0, z: 1 })); seg('shd', SH, s.sh, v => style({ sh: v }));
-  seg('brs', BR, brush, setBrush); seg('brm', BM, brush, v => setBrush(brush === v ? '' : v)); seg('tabs', [['fondo', 'Fondo'], ['formato', 'Formato'], ['sombra', 'Sombra'], ['retocar', 'Retocar']], tab, v => { tab = v; $('panel').dataset.tab = v; if (v !== 'retocar') setBrush(''); else setBrush(brush || 'E'); });
-  $('zoom').value = Math.log2(s.z || 1) * 50; $('shs').value = s.ss; $('undo').disabled = !cur?.strokes.length;
+  seg('brs', BR, brush, setBrush); $('rh').textContent = brush === 'O' ? 'Mueve o estira el marco, dibuja uno nuevo, o toca el objeto. La IA vuelve a recortar con esos límites.' : 'Toca una parte y la IA la encuentra completa. Si es larga, pásale el dedo por encima.'; seg('brm', BM, brush, v => setBrush(brush === v ? '' : v)); seg('tabs', [['fondo', 'Fondo'], ['formato', 'Formato'], ['sombra', 'Sombra'], ['retocar', 'Retocar']], tab, v => { tab = v; $('panel').dataset.tab = v; if (v !== 'retocar') setBrush(''); else setBrush(brush || 'E'); });
+  $('zoom').value = Math.log2(s.z || 1) * 50; $('shs').value = s.ss; $('mg').value = s.mg ?? 10; $('mg').disabled = s.f === 'orig'; $('undo').disabled = !cur?.strokes.length;
   $('all').hidden = items.length < 2; $('zip').hidden = items.length < 2;
 }
 function style(o) {
-  if (cur) Object.assign(cur.set, o); const { bg, f, sh, ss } = cur ? cur.set : { ...last, ...o };
-  last = { bg: bg === 'orig' || bg === 'blur' ? 'none' : bg, f, sh, ss }; mem.set('style', last); panel(); draw();
+  if (cur) Object.assign(cur.set, o); const { bg, f, sh, ss, mg } = cur ? cur.set : { ...last, ...o };
+  last = { bg: bg === 'orig' || bg === 'blur' ? 'none' : bg, f, sh, ss, mg }; mem.set('style2', last); panel(); draw();
 }
-function setBrush(v) { brush = v; if (!v) view = { s: 1, x: 0, y: 0 }; $('cv').classList.toggle('brush', v === 'e' || v === 'r'); $('cv').classList.toggle('tap', v === 'E' || v === 'R'); $('ring').hidden = true; $('fix').hidden = true; if (v === 'E' || v === 'R') look(cur)?.catch(() => {}); panel(); draw(); }
+function setBrush(v) { brush = v; if (!v) view = { s: 1, x: 0, y: 0 }; $('cv').classList.toggle('brush', v === 'e' || v === 'r'); $('cv').classList.toggle('tap', v === 'E' || v === 'R' || v === 'O'); $('ring').hidden = true; $('fix').hidden = true; if (v === 'E' || v === 'R') look(cur)?.catch(() => {}); panel(); draw(); }
 $('zoom').oninput = e => { if (cur) { cur.set.z = 2 ** (e.target.value / 50); draw(); } };
 $('shs').oninput = e => { if (cur) { cur.set.ss = +e.target.value; draw(); } }; $('shs').onchange = e => style({ ss: +e.target.value });
+$('mg').oninput = e => { if (cur) { cur.set.mg = +e.target.value; draw(); } }; $('mg').onchange = e => style({ mg: +e.target.value });
 $('center').onclick = () => style({ dx: 0, dy: 0, z: 1 });
-$('all').onclick = () => { const { bg, f, sh, ss } = cur.set; items.forEach(i => { if (i !== cur) Object.assign(i.set, { bg, f, sh, ss, dx: 0, dy: 0, z: 1 }); }); toast('Listo: las ' + items.length + ' fotos quedaron con este estilo.'); };
+$('all').onclick = () => { const { bg, f, sh, ss, mg } = cur.set; items.forEach(i => { if (i !== cur) Object.assign(i.set, { bg, f, sh, ss, mg, dx: 0, dy: 0, z: 1 }); }); toast('Listo: las ' + items.length + ' fotos quedaron con este estilo.'); };
 $('undo').onclick = $('fu').onclick = async () => { if (!cur?.strokes.length || tapping) return; cur.strokes.pop(); $('fix').hidden = true; tapping = true; try { await makePre(cur); } finally { tapping = false; } panel(); draw(); };
 $('vp').onclick = () => zoomView(1.4); $('vm').onclick = () => zoomView(1 / 1.4);
 function zoomView(k, px = cvW / 2, py = cvH / 2) { const s = Math.max(1, Math.min(10, view.s * k)), r = s / view.s; view.x = px - cvW / 2 - (px - cvW / 2 - view.x) * r; view.y = py - cvH / 2 - (py - cvH / 2 - view.y) * r; view.s = s; if (s === 1) view.x = view.y = 0; draw(); }
 
 /* ---------- IA ---------- */
-let tapping = false, ai = null, aiJob = null, noGPU = phone || mem.get('nogpu', false), queue = [], working = false;
+let tapping = false, ai = null, seen = null, looking = null, idle, noGPU = phone || mem.get('nogpu', false), queue = [], working = false;
 $('q').value = mem.get('q', phone ? 768 : 1024);
 if (mem.get('busy', 0)) { const b = mem.get('busy', 0); mem.set('busy', 0); if (b > 512) { const n = b > 768 ? 768 : 512; $('q').value = n; mem.set('q', n); toast('La vez pasada el recorte se interrumpió, así que bajé la calidad del recorte para que no se trabe.'); } }
 $('q').onchange = e => { mem.set('q', +e.target.value); if (cur && cur.state !== 'wait') { cur.state = 'wait'; cur.pre = null; strip(); draw(); push(cur); } };
 const busy = (a, b = '', p = -1) => { $('busy').hidden = !a; $('bt').textContent = a; $('bs').textContent = b; $('bar').className = p < 0 ? 'w' : ''; $('bar').firstElementChild.style.width = p * 100 + '%'; };
-function askAI(rgba, n) {
-  return new Promise((ok, no) => {
-    if (!ai) ai = new Worker('ia.js');
-    const id = nid++;
+const espera = new Map();
+function matar(m, gpu) { for (const [, no] of espera.values()) no(Object.assign(new Error(m), { gpu })); espera.clear(); ai?.terminate(); ai = null; seen = null; }
+function pedir(d, tr = []) { // un solo trabajador de IA para todo
+  if (!ai) {
+    ai = new Worker('ia.js'); seen = null;
     ai.onmessage = ({ data: d }) => {
-      if (d.t === 'prog') busy('Bajando la IA: ' + Math.round(d.got / 1e6) + ' de ' + Math.round(d.total / 1e6) + ' MB', 'Solo pasa la primera vez en este aparato', d.got / d.total);
-      else if (d.t === 'step') { const w = queue.length; busy(d.m, w ? (w > 1 ? 'Faltan ' : 'Falta ') + w + ' más' : 'Tus fotos no salen de este aparato'); }
-      else if (d.t === 'mask') ok(new Uint8Array(d.m)); else if (d.t === 'fail') no(Object.assign(new Error(d.m), { gpu: d.gpu }));
+      if (d.t === 'prog') { if (d.got < d.total * .985) busy('Bajando la IA: ' + Math.round(d.got / 1e6) + ' de ' + Math.round(d.total / 1e6) + ' MB', 'Solo pasa la primera vez en este aparato', d.got / d.total); else busy('Preparando la IA…', 'Tus fotos no salen de este aparato'); }
+      else if (d.t === 'step') { const w = queue.length; busy(d.m, w ? (w > 1 ? 'Faltan ' : 'Falta ') + w + ' más' : 'Precisión primero: se analiza foto por foto'); }
+      else if (d.t === 'fail') { if (/no-objeto/.test(d.m)) { espera.get(d.id)?.[1](new Error(d.m)); espera.delete(d.id); } else matar(d.m, d.gpu); }
+      else if (espera.has(d.id)) { espera.get(d.id)[0](d); espera.delete(d.id); }
     };
-    ai.onerror = e => no(Object.assign(new Error(e.message || 'memoria'), { gpu: !noGPU }));
-    ai.postMessage({ id, rgba, n, gpu: !noGPU }, [rgba]);
-  });
+    ai.onerror = e => matar(e.message || 'memoria', !noGPU);
+  }
+  clearTimeout(idle); if (phone) idle = setTimeout(() => { if (!espera.size && !working) { ai?.terminate(); ai = null; seen = null; } }, 90000);
+  const id = nid++; return new Promise((ok, no) => { espera.set(id, [ok, no]); ai.postMessage({ id, gpu: !noGPU, ...d }, tr); });
 }
+const trozo = (im, W, H, r, w, h) => { const c = mk(w, h), x = X(c, 1); x.imageSmoothingQuality = 'high'; x.drawImage(im, r[0] * W, r[1] * H, (r[2] - r[0]) * W, (r[3] - r[1]) * H, 0, 0, w, h); const b = x.getImageData(0, 0, w, h).data.buffer; c.width = c.height = 1; return b; };
+async function intentar(fn) { // si el aparato no aguanta, baja un escalón y repite
+  let n = +$('q').value;
+  for (;;) {
+    try { mem.set('busy', n); return await fn(n); }
+    catch (e) {
+      if (/no-objeto/.test(e.message)) throw new Error('No encontré un objeto claro. Entra a Retocar, escoge "Marcar objeto" y enciérralo.');
+      console.error(e); if (/bajar|fetch|network|Load failed/i.test(e.message)) throw new Error('No se pudo bajar la IA. Revisa el internet y vuelve a intentar.');
+      if (e.gpu && !noGPU) { noGPU = true; mem.set('nogpu', true); } else if (n > 512) n = n > 768 ? 768 : 512; else throw new Error('Este aparato no tuvo memoria para recortar la foto.');
+    } finally { mem.set('busy', 0); }
+  }
+}
+// Paso 1: encontrar el objeto en la foto completa.
 async function mask(it) {
-  let n = +$('q').value; const bm = await decode(it.file);
+  const bm = await decode(it.file), W = iw(bm), H = ih(bm), T = [0, 0, 1, 1], [w, h] = samSize(it);
   try {
-    for (;;) {
-      const c = mk(n, n), x = X(c, 1); x.imageSmoothingQuality = 'high'; x.drawImage(bm, 0, 0, n, n);
-      try { mem.set('busy', n); const m = await askAI(x.getImageData(0, 0, n, n).data.buffer, n); it.mask = m; it.n = n; return; }
-      catch (e) {
-        console.error(e); ai?.terminate(); ai = null;
-        if (/bajar|fetch|network|Load failed/i.test(e.message)) throw new Error('No se pudo bajar la IA. Revisa el internet y vuelve a intentar.');
-        if (e.gpu && !noGPU) { noGPU = true; mem.set('nogpu', true); } else if (n > 512) n = n > 768 ? 768 : 512; else throw new Error('Este aparato no tuvo memoria para recortar la foto.');
-      } finally { mem.set('busy', 0); }
-    }
+    await intentar(async n => {
+      const a = trozo(bm, W, H, T, n, n), b = trozo(bm, W, H, T, 512, 512), c = trozo(bm, W, H, T, w, h);
+      const r = await pedir({ op: 'ubicar', a, n, b, c, w, h, key: it.id, fino: true }, [a, b, c]); seen = it.id; it.gw = r.gw; it.gh = r.gh; it.L = r.L; it.ci = 0; it.gap = r.gap;
+      await afinar(it, bm, n);
+    });
   } finally { bm.close?.(); }
 }
-let idle; function push(it) { queue.push(it); if (!working) run(); }
+// Paso 2: mirar de cerca solo la zona del objeto, con margen, y sacar el borde fino.
+async function afinar(it, bm, n, marco) {
+  const W = iw(bm), H = ih(bm), { gw, gh } = it, m = it.L[it.ci].m; let x0 = gw, y0 = gh, x1 = 0, y1 = 0;
+  for (let i = 0; i < m.length; i++) if (m[i]) { const x = i % gw, y = i / gw | 0; if (x < x0) x0 = x; if (x >= x1) x1 = x + 1; if (y < y0) y0 = y; if (y >= y1) y1 = y + 1; }
+  let o = [x0 / gw, y0 / gh, x1 / gw, y1 / gh]; if (marco) o = [Math.max(o[0], marco[0]), Math.max(o[1], marco[1]), Math.min(o[2], marco[2]), Math.min(o[3], marco[3])];
+  if (o[2] - o[0] < .005 || o[3] - o[1] < .005) throw new Error('no-objeto');
+  const e = marco || o, g = .14 * Math.max((e[2] - e[0]) * W, (e[3] - e[1]) * H), R = [Math.max(0, e[0] - g / W), Math.max(0, e[1] - g / H), Math.min(1, e[2] + g / W), Math.min(1, e[3] + g / H)], rw = R[2] - R[0], rh = R[3] - R[1];
+  const k = 1024 / Math.max(rw * W, rh * H), mw = Math.round(rw * W * k), mh = Math.round(rh * H * k), cw = Math.ceil(mw / 4), ch = Math.ceil(mh / 4), cc = new Float32Array(cw * ch), rel = b => [(b[0] - R[0]) / rw, (b[1] - R[1]) / rh, (b[2] - R[0]) / rw, (b[3] - R[1]) / rh];
+  for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) { const fx = Math.max(0, Math.min(gw - 1.001, (R[0] + (x + .5) / cw * rw) * gw - .5)), fy = Math.max(0, Math.min(gh - 1.001, (R[1] + (y + .5) / ch * rh) * gh - .5)), a = fx | 0, b = fy | 0, u = fx - a, v = fy - b, i = b * gw + a; cc[y * cw + x] = (m[i] * (1 - u) + m[i + 1] * u) * (1 - v) + (m[i + gw] * (1 - u) + m[i + gw + 1] * u) * v; }
+  const a = trozo(bm, W, H, R, n, n), c = trozo(bm, W, H, R, mw, mh), t = .012;
+  const r = await pedir({ op: 'afinar', a, n, c, w: mw, h: mh, cc, gw: cw, gh: ch, box: rel(o), mw, mh, lim: marco ? rel([marco[0] - t, marco[1] - t, marco[2] + t, marco[3] + t]) : null }, [a, c]);
+  Object.assign(it, { mask: new Uint8Array(r.m), mw, mh, rect: R, duda: !marco && !it.fijo && (r.ac < .86 || it.gap < .25) });
+}
+// La persona escoge: otro candidato, un toque en el objeto o un marco.
+async function escoger(it, { pt, marco, otro }) {
+  if (tapping || working) return toast('Espera un momento, estoy terminando la otra foto.'); tapping = true; $('fix').hidden = true;
+  const bm = await decode(it.file), antes = { L: it.L, ci: it.ci, mask: it.mask, mw: it.mw, mh: it.mh, rect: it.rect, gw: it.gw, gh: it.gh, strokes: it.strokes };
+  try {
+    busy('Buscando el objeto…');
+    await intentar(async n => {
+      if (otro) { it.L = antes.L; it.ci = (antes.ci + 1) % antes.L.length; }
+      else {
+        const [w, h] = samSize(it), b = trozo(bm, iw(bm), ih(bm), [0, 0, 1, 1], w, h); await pedir({ op: 'mirar', rgba: b, w, h, key: it.id }, [b]); seen = it.id;
+        const r = await pedir({ op: 'elegir', key: it.id, w, h, pts: pt ? [[pt[0] * w, pt[1] * h]] : [], box: marco && [marco[0] * w, marco[1] * h, marco[2] * w, marco[3] * h] });
+        if (!r.L?.length) throw new Error('no-objeto'); Object.assign(it, { L: r.L, ci: 0, gw: r.gw, gh: r.gh });
+      }
+      it.fijo = true; await afinar(it, bm, n, marco);
+    });
+    it.strokes = []; await makePre(it);
+  } catch (e) { console.error(e); Object.assign(it, antes); toast(/no encontré/i.test(e.message) ? 'Ahí no encontré un objeto. Prueba con un marco un poco más grande.' : e.message); }
+  finally { bm.close?.(); tapping = false; busy(''); if (it === cur) { panel(); draw(); if (otro) duda(); } }
+}
+function duda() { const it = cur; if (!it?.pre || it.state !== 'ok' || !(it.duda || it.fijo) || it.strokes.length) return; $('fixt').textContent = it.duda && !it.fijo ? '¿Quedó el objeto correcto?' : 'Objeto ' + (it.ci + 1) + ' de ' + it.L.length; for (const b of ['fm', 'fp', 'fu']) $(b).hidden = true; $('fo').hidden = it.L.length < 2; $('fk').hidden = false; $('fix').hidden = false; }
+$('fo').onclick = () => escoger(cur, { otro: true }); $('fk').onclick = () => { cur.duda = cur.fijo = false; $('fix').hidden = true; };
+
+function push(it) { queue.push(it); if (!working) run(); }
 async function run() {
   working = true; clearTimeout(idle);
   while (queue.length) {
     const it = queue.shift(); if (!items.includes(it)) continue;
     busy('Preparando la foto…');
-    try { await mask(it); await makePre(it, true); it.state = 'ok'; } catch (e) { it.state = 'bad'; it.err = e.message; toast(e.message); }
-    strip(); if (it === cur) { panel(); draw(); }
+    try { await mask(it); await makePre(it, true); it.state = 'ok'; const [a, b, c, d] = it.box, t = Math.max(it.w, it.h) * .004; if (a <= t || b <= t || c >= it.w - t || d >= it.h - t) toast('Ojo: en la foto original el objeto toca el borde, así que esa parte no existe para recuperarla.'); } catch (e) { it.state = 'bad'; it.err = e.message; toast(e.message); }
+    strip(); if (it === cur) { panel(); draw(); duda(); }
   }
   working = false; busy('');
-  if (phone) idle = setTimeout(() => { if (!working) { ai?.terminate(); ai = null; } }, 45000);
 }
 
 /* ---------- toque: la IA busca la pieza que tocaste ---------- */
-let sam = null, seen = null, samWait = new Map(), samIdle, looking = null;
-function askSam(d, tr = []) {
-  if (!sam) {
-    if (phone && !working) { ai?.terminate(); ai = null; } // en el celular solo cabe una IA a la vez
-    sam = new Worker('ia.js'); seen = null; const die = m => { for (const [, no] of samWait.values()) no(new Error(m)); samWait.clear(); sam?.terminate(); sam = null; seen = null; };
-    sam.onmessage = ({ data: d }) => {
-      if (d.t === 'prog') { if (d.got < d.total * .98) busy('Bajando la IA de retoque: ' + Math.round(d.got / d.total * 100) + ' %', 'Solo pasa la primera vez en este aparato', d.got / d.total); }
-      else if (d.t === 'step') busy(d.m, 'Después cada toque es rápido');
-      else if (d.t === 'fail') die(d.m); else if (samWait.has(d.id)) { samWait.get(d.id)[0](d); samWait.delete(d.id); }
-    };
-    sam.onerror = e => die(e.message || 'memoria');
-  }
-  clearTimeout(samIdle); if (phone) samIdle = setTimeout(() => { if (!samWait.size) { sam?.terminate(); sam = null; seen = null; } }, 90000);
-  const id = nid++; return new Promise((ok, no) => { samWait.set(id, [ok, no]); sam.postMessage({ id, ...d }, tr); });
-}
 const samSize = it => { const k = 1024 / Math.max(it.w, it.h); return [Math.round(it.w * k), Math.round(it.h * k)]; };
 async function look(it) {
-  if (!it?.pre || it.state !== 'ok') return; if (looking) await looking.catch(() => {}); if (sam && seen === it.id) return;
+  if (!it?.pre || it.state !== 'ok') return; if (looking) await looking.catch(() => {}); if (ai && seen === it.id) return;
   if (phone && working) return toast('Espera a que terminen de recortarse las fotos y vuelve a tocar.');
-  const job = async () => { const [w, h] = samSize(it), c = mk(w, h), x = X(c, 1); x.imageSmoothingQuality = 'high'; x.drawImage(it.small, 0, 0, w, h); const b = x.getImageData(0, 0, w, h).data.buffer; await askSam({ op: 'mirar', rgba: b, w, h, key: it.id }, [b]); seen = it.id; };
+  const job = async () => { const [w, h] = samSize(it), c = mk(w, h), x = X(c, 1); x.imageSmoothingQuality = 'high'; x.drawImage(it.small, 0, 0, w, h); const b = x.getImageData(0, 0, w, h).data.buffer; await pedir({ op: 'mirar', rgba: b, w, h, key: it.id }, [b]); seen = it.id; };
   looking = job(); try { await looking; } catch (e) { console.error(e); toast(/bajar|fetch|network|Load failed/i.test(e.message) ? 'No se pudo bajar la IA de retoque. Revisa el internet.' : 'No alcanzó la memoria para el toque. Usa el pincel a mano.'); throw e; } finally { looking = null; if (!working) busy(''); }
 }
 function piece(m, gw, gh, pts) { // deja solo los pedazos que tocaste o que son grandes
@@ -296,7 +329,7 @@ async function tap(it, mode, pts) {
   try {
     await look(it); if (seen !== it.id) return; busy('Buscando esa parte…');
     const [w, h] = samSize(it), gw = Math.ceil(w / 4), gh = Math.ceil(h / 4), step = Math.max(1, (pts.length - 1) / 7), P = []; for (let i = 0; i < pts.length && P.length < 8; i += step) P.push(pts[Math.round(i)]);
-    const r = await askSam({ op: 'toque', key: it.id, pts: P.map(([x, y]) => [x * w, y * h]) }); if (r.miss) { seen = null; throw new Error('otra vez'); }
+    const r = await pedir({ op: 'toque', key: it.id, pts: P.map(([x, y]) => [x * w, y * h]) }); if (r.miss) { seen = null; throw new Error('otra vez'); }
     const all = new Uint8Array(r.m), kc = mk(gw, gh), kx = X(kc, 1); kx.drawImage(it.pre, 0, 0, gw, gh); const K = kx.getImageData(0, 0, gw, gh).data, del = mode === 'E'; let kept = 0; for (let i = 3; i < K.length; i += 4) if (K[i] > 127) kept++;
     let L = [];
     for (let j = 0; j < 4; j++) {
@@ -313,7 +346,7 @@ async function tap(it, mode, pts) {
   } catch (e) { console.error(e); if (!looking && /otra vez/.test(e.message)) toast('Toca otra vez, por favor.'); }
   finally { tapping = false; if (!working) busy(''); if (it === cur) { panel(); draw(); } }
 }
-function fixBar() { const s = cur?.strokes.at(-1); if (!s?.L) return $('fix').hidden = true; $('fixt').textContent = s.m === 'E' ? 'Quitada' : 'Recuperada'; $('fm').hidden = $('fp').hidden = s.L.length < 2; $('fm').disabled = !s.i; $('fp').disabled = s.i === s.L.length - 1; $('fix').hidden = false; }
+function fixBar() { const s = cur?.strokes.at(-1); if (!s?.L) return $('fix').hidden = true; $('fixt').textContent = s.m === 'E' ? 'Quitada' : 'Recuperada'; $('fo').hidden = $('fk').hidden = true; $('fu').hidden = false; $('fm').hidden = $('fp').hidden = s.L.length < 2; $('fm').disabled = !s.i; $('fp').disabled = s.i === s.L.length - 1; $('fix').hidden = false; }
 const resize = async d => { const s = cur?.strokes.at(-1); if (!s?.L || tapping) return; s.i = Math.max(0, Math.min(s.L.length - 1, s.i + d)); tapping = true; try { await makePre(cur); } finally { tapping = false; } fixBar(); draw(); };
 $('fm').onclick = () => resize(-1); $('fp').onclick = () => resize(1);
 
@@ -323,8 +356,10 @@ function refine(d) { if (!edge) { edge = new Worker('borde.js'); edge.onmessage 
 async function cut(it, W, H) {
   const bm = await decode(it.file), c = mk(W, H), x = X(c, 1); x.imageSmoothingQuality = 'high'; x.drawImage(bm, 0, 0, W, H);
   const k = Math.min(1, 1024 / Math.max(W, H)), l = mk(W * k, H * k), y = X(l, 1); y.imageSmoothingQuality = 'high'; y.drawImage(bm, 0, 0, l.width, l.height);
-  const px = await refine({ full: x.getImageData(0, 0, W, H).data.buffer, W, H, low: y.getImageData(0, 0, l.width, l.height).data.buffer, w: l.width, h: l.height, m: it.mask, n: it.n });
-  x.putImageData(new ImageData(new Uint8ClampedArray(px), W, H), 0, 0);
+  // Solo se trabaja la zona del objeto, a tamaño real; lo de afuera queda transparente.
+  const R = it.rect, X0 = Math.floor(R[0] * W), Y0 = Math.floor(R[1] * H), sw = Math.min(W, Math.ceil(R[2] * W)) - X0, sh = Math.min(H, Math.ceil(R[3] * H)) - Y0, z = Math.min(1, 1280 / Math.max(sw, sh)), lc = mk(sw * z, sh * z), lx = X(lc, 1); lx.imageSmoothingQuality = 'high'; lx.drawImage(c, X0, Y0, sw, sh, 0, 0, lc.width, lc.height);
+  const px = await refine({ full: x.getImageData(X0, Y0, sw, sh).data.buffer, W: sw, H: sh, low: lx.getImageData(0, 0, lc.width, lc.height).data.buffer, w: lc.width, h: lc.height, m: it.mask, mw: it.mw, mh: it.mh });
+  x.clearRect(0, 0, W, H); x.putImageData(new ImageData(new Uint8ClampedArray(px), sw, sh), X0, Y0);
   for (const s of [...it.strokes]) {
     if (!s.L) { paint(c, s, bm); continue; }
     const o = mk(W, H), z = X(o, 1); z.imageSmoothingQuality = 'high'; z.drawImage(bm, 0, 0, W, H);
@@ -342,6 +377,7 @@ function paint(c, s, img, from = 0) {
   x.restore();
 }
 function bounds(it) {
+  it.marco = null;
   const s = Math.min(1, 320 / Math.max(it.w, it.h)), c = mk(it.w * s, it.h * s), x = X(c, 1), w = c.width, h = c.height; x.drawImage(it.pre, 0, 0, w, h);
   const d = x.getImageData(0, 0, w, h).data; let a = w, b = h, e = -1, f = -1;
   for (let i = 0; i < w * h; i++) if (d[i * 4 + 3] > 40) { const u = i % w, v = i / w | 0; if (u < a) a = u; if (u > e) e = u; if (v < b) b = v; if (v > f) f = v; }
@@ -356,7 +392,7 @@ async function makePre(it) {
 /* ---------- composición: el objeto siempre va a su tamaño real en píxeles ---------- */
 function frame(it) {
   const s = it.set, z = s.z || 1, [a, b, c, d] = it.box || [0, 0, it.w, it.h]; let W = it.w, H = it.h, cx = W / 2, cy = H / 2;
-  if (s.f !== 'orig') { cx = (a + c) / 2; cy = (b + d) / 2; const m = Math.max(c - a, d - b) * .08; W = c - a + 2 * m; H = d - b + 2 * m; const r = +s.f; if (r) { if (W / H < r) W = H * r; else H = W / r; } }
+  if (s.f !== 'orig') { cx = (a + c) / 2; cy = (b + d) / 2; const m = Math.max(c - a, d - b) * (s.mg ?? 10) / 100; W = c - a + 2 * m; H = d - b + 2 * m; const r = +s.f; if (r) { if (W / H < r) W = H * r; else H = W / r; } }
   W = Math.max(1, Math.round(W / z)); H = Math.max(1, Math.round(H / z));
   return { W, H, x: Math.round(W * (.5 + (s.dx || 0)) - cx), y: Math.round(H * (.5 + (s.dy || 0)) - cy) };
 }
@@ -397,9 +433,11 @@ function paintView() {
   if (it.set.bg === 'none' && !peek) { x.fillStyle = x.createPattern(pat, 'repeat'); x.fillRect(0, 0, F.W * k, F.H * k); }
   x.scale(k, k);
   if (peek || !it.pre) x.drawImage(it.small, 0, 0, it.w, it.h); else compose(x, it, F, it.pre, it.small, k * dpr);
-  if ((brush === 'r' || brush === 'R') && it.pre) { x.globalAlpha = .28; x.drawImage(it.small, 0, 0, it.w, it.h); }
+  if ((brush === 'r' || brush === 'R' || brush === 'O') && it.pre) { x.globalAlpha = brush === 'O' ? .55 : .28; x.drawImage(it.small, 0, 0, it.w, it.h); }
   if (st?.t && it === cur) { x.globalAlpha = .75; x.strokeStyle = brush === 'E' ? '#f2523c' : '#2f5bea'; x.lineCap = x.lineJoin = 'round'; x.lineWidth = 16 / k; x.beginPath(); st.t.forEach(([a, b], i) => x[i ? 'lineTo' : 'moveTo'](a * it.w, b * it.h)); x.lineTo(st.t[0][0] * it.w * (st.t.length < 2) + (st.t.length > 1 ? st.t.at(-1)[0] * it.w : .01), st.t.at(-1)[1] * it.h); x.stroke(); }
-  x.restore(); it.set = sv; const Z = frame(it); $('size').textContent = Z.W + ' × ' + Z.H + ' px';
+  x.restore(); it.set = sv;
+  if (brush === 'O' && it.box) { const [a, b, c, d] = marcoDe(it).map((v, i) => i % 2 ? Y0 + v * it.h * k : X0 + v * it.w * k), q = X(cv); q.save(); q.setTransform(dpr, 0, 0, dpr, 0, 0); q.fillStyle = 'rgba(0,0,0,.28)'; q.beginPath(); q.rect(X0, Y0, F.W * k, F.H * k); q.rect(c, b, a - c, d - b); q.fill('evenodd'); q.lineWidth = 4; q.strokeStyle = '#fff'; q.strokeRect(a, b, c - a, d - b); q.lineWidth = 2; q.strokeStyle = '#d9321c'; q.strokeRect(a, b, c - a, d - b); for (const [u, v] of [[a, b], [(a + c) / 2, b], [c, b], [c, (b + d) / 2], [c, d], [(a + c) / 2, d], [a, d], [a, (b + d) / 2]]) { q.beginPath(); q.arc(u, v, 8, 0, 7); q.fillStyle = '#fff'; q.fill(); q.stroke(); } q.restore(); }
+  const Z = frame(it); $('size').textContent = Z.W + ' × ' + Z.H + ' px';
 }
 new ResizeObserver(draw).observe($('stage'));
 function strip() {
@@ -407,8 +445,8 @@ function strip() {
   $('strip').innerHTML = items.map((i, n) => `<button class="th chk ${i.state}" data-i="${i.id}" aria-pressed="${i === cur}" aria-label="Foto ${n + 1}" style="background-image:url(${i.th}),repeating-conic-gradient(#c9c9ce 0 25%,#fff 0 50%)"></button>`).join('');
   for (const b of ['png', 'jpg']) $(b).disabled = cur?.state !== 'ok'; $('zip').disabled = items.some(i => i.state === 'wait') || !items.some(i => i.state === 'ok');
 }
-$('strip').onclick = e => { const b = e.target.closest('[data-i]'); if (!b) return; cur = items.find(i => i.id == b.dataset.i); $('fix').hidden = true; if (brush === 'E' || brush === 'R') look(cur).catch(() => {}); view = { s: 1, x: 0, y: 0 }; strip(); panel(); draw(); if (cur.state === 'bad') { cur.state = 'wait'; strip(); push(cur); } };
-$('del').onclick = () => { const i = items.indexOf(cur); items.splice(i, 1); cur = items[Math.min(i, items.length - 1)] || null; strip(); panel(); draw(); };
+$('strip').onclick = e => { const b = e.target.closest('[data-i]'); if (!b) return; cur = items.find(i => i.id == b.dataset.i); $('fix').hidden = true; if (brush === 'E' || brush === 'R') look(cur).catch(() => {}); else setTimeout(duda); view = { s: 1, x: 0, y: 0 }; strip(); panel(); draw(); if (cur.state === 'bad') { cur.state = 'wait'; strip(); push(cur); } };
+$('del').onclick = () => { const i = items.indexOf(cur); items.splice(i, 1); cur = items[Math.min(i, items.length - 1)] || null; $('fix').hidden = true; if (!cur) { brush = ''; tab = 'fondo'; $('panel').dataset.tab = tab; view = { s: 1, x: 0, y: 0 }; $('cv').className = ''; } strip(); panel(); draw(); };
 for (const [e, v] of [['pointerdown', 1], ['pointerup', 0], ['pointerleave', 0], ['pointercancel', 0]]) $('cmp').addEventListener(e, () => { peek = !!v; draw(); });
 $('cmp').onkeydown = e => { if (e.key === ' ' || e.key === 'Enter') { peek = true; draw(); } }; $('cmp').onkeyup = $('cmp').onblur = () => { peek = false; draw(); }; $('cmp').oncontextmenu = e => e.preventDefault();
 
@@ -436,6 +474,7 @@ addEventListener('paste', e => { if (e.clipboardData.files.length) add(e.clipboa
 addEventListener('keydown', e => { if ((e.metaKey || e.ctrlKey) && e.key === 'z' && cur?.strokes.length) { e.preventDefault(); $('undo').click(); } });
 
 /* ---------- gestos ---------- */
+const marcoDe = it => it.marco || [it.box[0] / it.w, it.box[1] / it.h, it.box[2] / it.w, it.box[3] / it.h];
 const pts = new Map(); let st = null, pin = null;
 const loc = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
 const rad = () => $('brz').value / 100 * 60 / (P.k * cur.w) * Math.max(1, view.s ** .3);
@@ -445,8 +484,9 @@ cv.onpointerdown = e => {
   if (!cur?.pre || cur.state !== 'ok') return; cv.setPointerCapture(e.pointerId); pts.set(e.pointerId, loc(e));
   if (pts.size === 2) { const [a, b] = [...pts.values()]; if (st?.s && st.s.p.length < 6) { cur.strokes.pop(); makePre(cur).then(draw); } if (st?.t) draw(); st = null; pin = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), m: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], z: cur.set.z }; return; }
   const p = loc(e);
-  if (tapping) return;
-  if (brush === 'E' || brush === 'R') { st = { t: [toPhoto(p)] }; draw(); }
+  if (tapping || working && brush) return;
+  if (brush === 'O') { const q = toPhoto(p), b = marcoDe(cur), ux = 26 / (P.k * cur.w), uy = 26 / (P.k * cur.h), n = (v, z, u) => Math.abs(v - z) < u, dx = q[0] > b[0] - ux && q[0] < b[2] + ux, dy = q[1] > b[1] - uy && q[1] < b[3] + uy, e = [n(q[0], b[0], ux) && dy, n(q[1], b[1], uy) && dx, n(q[0], b[2], ux) && dy, n(q[1], b[3], uy) && dx]; st = { q, b, p, e: e.some(Boolean) ? e : q[0] > b[0] && q[0] < b[2] && q[1] > b[1] && q[1] < b[3] ? [1, 1, 1, 1] : null }; }
+  else if (brush === 'E' || brush === 'R') { st = { t: [toPhoto(p)] }; draw(); }
   else if (brush) { const s = { m: brush, r: rad(), p: [toPhoto(p)] }; cur.strokes.push(s); st = { s }; paint(cur.pre, s, cur.small); draw(); ring(p); } else st = { p, dx: cur.set.dx, dy: cur.set.dy };
 };
 cv.onpointermove = e => {
@@ -456,11 +496,12 @@ cv.onpointermove = e => {
     if (brush) { view.x += m[0] - pin.m[0]; view.y += m[1] - pin.m[1]; zoomView(d / pin.d, ...m); pin.d = d; pin.m = m; } else { cur.set.z = Math.max(.25, Math.min(4, pin.z * d / pin.d)); draw(); } return;
   }
   if (!st) return;
-  if (st.t) { st.t.push(toPhoto(p)); draw(); }
+  if (st.b) { if (!st.mv && Math.hypot(p[0] - st.p[0], p[1] - st.p[1]) < 7) return; st.mv = true; const q = toPhoto(p).map(v => Math.max(0, Math.min(1, v))), dx = q[0] - st.q[0], dy = q[1] - st.q[1], c = v => Math.max(0, Math.min(1, v)); let m = st.e ? st.b.map((v, i) => st.e[i] ? v + (i % 2 ? dy : dx) : v) : [...st.q, ...q]; if (st.e && st.e.every(Boolean)) { const ox = Math.max(0, -m[0]) - Math.max(0, m[2] - 1), oy = Math.max(0, -m[1]) - Math.max(0, m[3] - 1); m = [m[0] + ox, m[1] + oy, m[2] + ox, m[3] + oy]; } cur.marco = [c(Math.min(m[0], m[2])), c(Math.min(m[1], m[3])), c(Math.max(m[0], m[2])), c(Math.max(m[1], m[3]))]; draw(); }
+  else if (st.t) { st.t.push(toPhoto(p)); draw(); }
   else if (st.s) { st.s.p.push(toPhoto(p)); paint(cur.pre, st.s, cur.small, Math.max(0, st.s.p.length - 2)); ring(p); draw(); }
   else { cur.set.dx = st.dx + (p[0] - st.p[0]) / (P.F.W * P.k); cur.set.dy = st.dy + (p[1] - st.p[1]) / (P.F.H * P.k); draw(); }
 };
-cv.onpointerup = cv.onpointercancel = e => { pts.delete(e.pointerId); if (pts.size < 2 && pin) { pin = null; panel(); } if (st?.s && cur) { bounds(cur); panel(); } const t = st?.t; st = null; if (t && cur) { const v = t.filter(([a, b]) => a >= 0 && b >= 0 && a < 1 && b < 1); if (e.type === 'pointerup' && v.length) tap(cur, brush, v); else draw(); } if (e.pointerType !== 'mouse') $('ring').hidden = true; };
+cv.onpointerup = cv.onpointercancel = e => { pts.delete(e.pointerId); if (pts.size < 2 && pin) { pin = null; panel(); } if (st?.s && cur) { bounds(cur); panel(); } const t = st?.t, bx = st?.b && { ...st }; st = null; if (bx && cur && e.type === 'pointerup') { if (!bx.mv) { if (bx.q[0] >= 0 && bx.q[1] >= 0 && bx.q[0] < 1 && bx.q[1] < 1) escoger(cur, { pt: bx.q }); } else { const m = cur.marco; if (m[2] - m[0] > .02 && m[3] - m[1] > .02) escoger(cur, { marco: m }); else { cur.marco = null; draw(); } } } if (t && cur) { const v = t.filter(([a, b]) => a >= 0 && b >= 0 && a < 1 && b < 1); if (e.type === 'pointerup' && v.length) tap(cur, brush, v); else draw(); } if (e.pointerType !== 'mouse') $('ring').hidden = true; };
 cv.onpointerleave = () => $('ring').hidden = true;
 cv.addEventListener('wheel', e => { e.preventDefault(); if (!cur?.pre) return; const k = Math.exp(-e.deltaY * (e.ctrlKey ? .01 : .0015)); if (brush) zoomView(k, ...loc(e)); else { cur.set.z = Math.max(.25, Math.min(4, cur.set.z * k)); $('zoom').value = Math.log2(cur.set.z) * 50; draw(); } }, { passive: false });
 
@@ -516,7 +557,7 @@ $('zip').onclick = async () => {
 /* ---------- sin internet: guarda todo en el aparato ---------- */
 (async () => {
   if (!('serviceWorker' in navigator) || !window.caches) return;
-  const L = ["./", "ia.js", "borde.js", "manifest.webmanifest", "icono-180.png", "icono-512.png", "m/info.json", "s/info.json", "ort/ort.wasm.min.js", "ort/ort-wasm-simd-threaded.js", "p/ort-ort-wasm-simd-threaded-0.bin", "p/ort-ort-wasm-simd-threaded-1.bin", "p/ort-ort-wasm-simd-threaded-2.bin", "p/ort-ort-wasm-simd-threaded-3.bin", "p/ort-ort-wasm-simd-threaded-4.bin", "p/ort-ort-wasm-simd-threaded-5.bin", "p/m-graph-0.bin", "p/m-w0-0.bin", "p/m-w0-1.bin", "p/m-w0-2.bin", "p/m-w0-3.bin", "p/m-w0-4.bin", "p/m-w0-5.bin", "p/m-w0-6.bin", "p/m-w0-7.bin", "p/m-w0-8.bin", "p/m-w0-9.bin", "p/m-w1-0.bin", "p/m-w1-1.bin", "p/m-w1-2.bin", "p/m-w1-3.bin", "p/m-w1-4.bin", "p/m-w1-5.bin", "p/m-w1-6.bin", "p/m-w1-7.bin", "p/m-w1-8.bin", "p/m-w1-9.bin", "p/m-w2-0.bin", "p/m-w2-1.bin", "p/s-enc-g-0.bin", "p/s-enc-w-0.bin", "p/s-enc-w-1.bin", "p/s-enc-w-2.bin", "p/s-enc-w-3.bin", "p/s-dec-g-0.bin", "p/s-dec-w-0.bin", "p/s-dec-w-1.bin", "p/s-dec-w-2.bin"], G = ["ort/ort.webgpu.min.js", "ort/ort-wasm-simd-threaded.jsep.js", "p/ort-ort-wasm-simd-threaded-jsep-0.bin", "p/ort-ort-wasm-simd-threaded-jsep-1.bin", "p/ort-ort-wasm-simd-threaded-jsep-2.bin", "p/ort-ort-wasm-simd-threaded-jsep-3.bin", "p/ort-ort-wasm-simd-threaded-jsep-4.bin", "p/ort-ort-wasm-simd-threaded-jsep-5.bin", "p/ort-ort-wasm-simd-threaded-jsep-6.bin", "p/ort-ort-wasm-simd-threaded-jsep-7.bin", "p/ort-ort-wasm-simd-threaded-jsep-8.bin", "p/ort-ort-wasm-simd-threaded-jsep-9.bin", "p/ort-ort-wasm-simd-threaded-jsep-10.bin"], off = $('off'), V = 'estudio-v4';
+  const L = ["./", "ia.js", "borde.js", "manifest.webmanifest", "icono-180.png", "icono-512.png", "m/info.json", "s/info.json", "ort/ort.wasm.min.js", "ort/ort-wasm-simd-threaded.js", "p/ort-ort-wasm-simd-threaded-0.bin", "p/ort-ort-wasm-simd-threaded-1.bin", "p/ort-ort-wasm-simd-threaded-2.bin", "p/ort-ort-wasm-simd-threaded-3.bin", "p/ort-ort-wasm-simd-threaded-4.bin", "p/ort-ort-wasm-simd-threaded-5.bin", "p/m-graph-0.bin", "p/m-w0-0.bin", "p/m-w0-1.bin", "p/m-w0-2.bin", "p/m-w0-3.bin", "p/m-w0-4.bin", "p/m-w0-5.bin", "p/m-w0-6.bin", "p/m-w0-7.bin", "p/m-w0-8.bin", "p/m-w0-9.bin", "p/m-w1-0.bin", "p/m-w1-1.bin", "p/m-w1-2.bin", "p/m-w1-3.bin", "p/m-w1-4.bin", "p/m-w1-5.bin", "p/m-w1-6.bin", "p/m-w1-7.bin", "p/m-w1-8.bin", "p/m-w1-9.bin", "p/m-w2-0.bin", "p/m-w2-1.bin", "p/s-enc-g-0.bin", "p/s-enc-w-0.bin", "p/s-enc-w-1.bin", "p/s-enc-w-2.bin", "p/s-enc-w-3.bin", "p/s-dec-g-0.bin", "p/s-dec-w-0.bin", "p/s-dec-w-1.bin", "p/s-dec-w-2.bin"], G = ["ort/ort.webgpu.min.js", "ort/ort-wasm-simd-threaded.jsep.js", "p/ort-ort-wasm-simd-threaded-jsep-0.bin", "p/ort-ort-wasm-simd-threaded-jsep-1.bin", "p/ort-ort-wasm-simd-threaded-jsep-2.bin", "p/ort-ort-wasm-simd-threaded-jsep-3.bin", "p/ort-ort-wasm-simd-threaded-jsep-4.bin", "p/ort-ort-wasm-simd-threaded-jsep-5.bin", "p/ort-ort-wasm-simd-threaded-jsep-6.bin", "p/ort-ort-wasm-simd-threaded-jsep-7.bin", "p/ort-ort-wasm-simd-threaded-jsep-8.bin", "p/ort-ort-wasm-simd-threaded-jsep-9.bin", "p/ort-ort-wasm-simd-threaded-jsep-10.bin"], off = $('off'), V = 'estudio-v5';
   try {
     await navigator.serviceWorker.register('sw.js'); navigator.storage?.persist?.();
     const c = await caches.open(V), all = phone ? L : [...L, ...G], miss = []; for (const u of all) if (!await c.match(u)) miss.push(u);
