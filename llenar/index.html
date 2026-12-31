@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Llenar guía · Retro Zone</title>
+<link rel="icon" type="image/png" href="../icon.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F6F4FA,#120E1C);--card:light-dark(#fff,#1C1729);--ink:light-dark(#2A1155,#EEE9F7);--muted:light-dark(#625B78,#A69FBA);--line:light-dark(#DDD7EA,#342C48);--accent:light-dark(#4A1F9E,#B9A2F5);--on:light-dark(#fff,#120E1C)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 -apple-system,system-ui,sans-serif}
+main{max-width:640px;margin:auto;padding:28px 16px 60px}
+h1{font-size:28px;line-height:1.15;margin:0 0 8px}h2{font-size:20px;margin:0 0 10px}
+p{margin:0 0 14px}.m{color:var(--muted)}
+section{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;margin-top:18px}
+ol{margin:0;padding-left:24px}li{margin-bottom:12px}
+.b{display:inline-block;min-height:48px;padding:11px 24px;border:0;border-radius:99px;background:var(--accent);color:var(--on);font:inherit;font-weight:700;text-decoration:none;cursor:pointer}
+a.b{cursor:grab}
+</style>
+</head>
+<body>
+<main>
+<h1>Instalar “Llenar guía”</h1>
+<p class="m">Se hace una sola vez en cada aparato. Después, en Coordinadora tocas “Llenar guía” y los datos del pedido se ponen solos.</p>
+<section>
+<h2>En el Mac, con Safari</h2>
+<ol>
+<li>Si no ves la barra de favoritos, oprime <b>Cmd + Shift + B</b>.</li>
+<li>Arrastra este botón hasta esa barra, arriba:<br><a class="b" id="marca" href="#">Llenar guía</a></li>
+<li>Si te pide un nombre, deja <b>Llenar guía</b>.</li>
+</ol>
+</section>
+<section>
+<h2>En el iPhone, con Safari</h2>
+<ol>
+<li>Toca aquí: <button class="b" type="button" id="copia">Copiar el código</button></li>
+<li>Toca <b>Compartir</b> y luego <b>Agregar a Favoritos</b>. Ponle de nombre <b>Llenar guía</b> y guarda.</li>
+<li>Abre tus favoritos, toca <b>Editar</b> y escoge <b>Llenar guía</b>.</li>
+<li>Borra la dirección que tiene, pega el código y guarda.</li>
+</ol>
+<p class="m" style="margin:0">Para usarlo, abre Coordinadora en Safari, no dentro de tu app: ahí no salen los favoritos.</p>
+</section>
+<section>
+<h2>Cómo se usa</h2>
+<ol>
+<li>En tu app, en el pedido, toca <b>Hacer guía en Coordinadora</b> y luego <b>1. Copiar los datos</b>.</li>
+<li>Abre Coordinadora y entra con tu cuenta.</li>
+<li>Toca <b>Llenar guía</b> en tus favoritos y luego <b>Pegar y llenar</b>.</li>
+<li>Revisa todo y termina la guía tú.</li>
+</ol>
+</section>
+</main>
+<script>
+const COD = "javascript:(()=>{const s=document.createElement('script');s.src='https://retrozonestoree.com/llenar/llenar.js?'+Date.now();document.body.append(s)})()";
+const m = document.getElementById("marca"), c = document.getElementById("copia");
+m.href = COD;
+m.addEventListener("click", e => { e.preventDefault(); alert("Este botón no se toca: arrástralo a la barra de favoritos."); });
+c.addEventListener("click", async () => { try { await navigator.clipboard.writeText(COD); c.textContent = "Copiado ✓"; } catch (e) { prompt("Copia este código:", COD); } });
+</script>
+</body>
+</html>
