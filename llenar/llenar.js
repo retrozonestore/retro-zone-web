@@ -24,7 +24,8 @@
     return true;
   }
   async function pon(n, v) {
-    if (v === "" || v == null) return false;
+    // Sin dato, la casilla se deja vacía: que no quede nada de la clienta anterior.
+    if (v === "" || v == null) { if (campo(n)?.value) { escribe(n, ""); campo(n).blur(); } return false; }
     if (!escribe(n, v)) return false;
     campo(n).blur();
     await espera(60);
@@ -38,7 +39,7 @@
   async function ciudad(n, nombre, depto) {
     let c = llano(nombre); c = ALIAS[c] || c;
     const cod = DEP[llano(depto)] || "";
-    if (!c) return false;
+    if (!c) { escribe(n, ""); return false; }
     if (c === "san andres" && cod === "SAIP") c = "san andres isla";
     if (!escribe(n, c)) return false;
     campo(n).click();
@@ -48,13 +49,16 @@
     for (let i = 0; i < 12 && !l.some(x => x.n === c); i++) { await espera(300); l = lee(); if (!l.length) { escribe(n, c); campo(n).click(); } }
     // Hay ciudades con el mismo nombre: solo se escoge si el departamento también cuadra.
     const ig = l.filter(x => x.n === c && (!cod || x.d === cod));
-    if (ig.length !== 1) { document.querySelector(".MuiPopover-root .MuiBackdrop-root")?.click(); await espera(300); return false; }
+    if (ig.length !== 1) { document.querySelector(".MuiPopover-root .MuiBackdrop-root")?.click(); await espera(300); escribe(n, ""); await espera(100); document.querySelector(".MuiPopover-root .MuiBackdrop-root")?.click(); return false; }
     ig[0].li.click();
     await espera(500);
     return /\)\s*$/.test(campo(n).value);
   }
   async function direccion(quien, d) {
-    if (!d || !(d.via || d.otra)) return false;
+    if (!d || !(d.via || d.otra)) {
+      for (const k of ["via", "numero", "otraDireccion", "detalle"]) if (campo(k + quien)) await pon(k + quien, "");
+      return false;
+    }
     const ref = campo("detalle" + quien);
     if (!ref) return false;
     const caja = [...document.querySelectorAll('form [role="combobox"]')].filter(x => x.compareDocumentPosition(ref) & 4).pop();
@@ -65,7 +69,7 @@
     op.click();
     await espera(500);
     const ok = d.otra ? await pon("otraDireccion" + quien, d.otra) : (await pon("via" + quien, d.via)) & (await pon("numero" + quien, d.numero));
-    if (d.detalle) await pon("detalle" + quien, d.detalle);
+    await pon("detalle" + quien, d.detalle);
     return !!ok;
   }
 
@@ -97,7 +101,7 @@
     await rev("peso", pon("paquetes.0.peso", d.peso));
     await rev("valor declarado", pon("paquetes.0.valorDeclaradoUnitario", d.valor));
     await rev("contenido", pon("contenido", d.contenido));
-    if (d.observaciones) await rev("observaciones", pon("observaciones", d.observaciones));
+    if (d.observaciones) await rev("observaciones", pon("observaciones", d.observaciones)); else await pon("observaciones", "");
     const p = document.querySelector(`form input[name="quienPagaEnvio"][value="${d.paga === "2" ? "2" : "1"}"]`);
     if (p && !p.checked) p.click();
     await espera(200);
