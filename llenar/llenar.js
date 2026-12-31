@@ -49,7 +49,8 @@
     for (let i = 0; i < 12 && !l.some(x => x.n === c); i++) { await espera(300); l = lee(); if (!l.length) { escribe(n, c); campo(n).click(); } }
     // Hay ciudades con el mismo nombre: solo se escoge si el departamento también cuadra.
     const ig = l.filter(x => x.n === c && (!cod || x.d === cod));
-    if (ig.length !== 1) { document.querySelector(".MuiPopover-root .MuiBackdrop-root")?.click(); await espera(300); escribe(n, ""); await espera(100); document.querySelector(".MuiPopover-root .MuiBackdrop-root")?.click(); return false; }
+    const duda = !cod && l.some(x => x.n !== c && x.n.startsWith(c + " "));
+    if (ig.length !== 1 || duda) { document.querySelector(".MuiPopover-root .MuiBackdrop-root")?.click(); await espera(300); escribe(n, ""); await espera(100); document.querySelector(".MuiPopover-root .MuiBackdrop-root")?.click(); return false; }
     ig[0].li.click();
     await espera(500);
     return /\)\s*$/.test(campo(n).value);
