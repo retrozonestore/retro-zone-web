@@ -198,11 +198,12 @@
   function programa(ms){
     clearTimeout(reloj);
     if (!C.env || document.hidden) return;
-    const hace = Date.now() - C.act, cada = hace < 18e4 ? (c.hidden ? 15e3 : 5e3) : hace < 18e5 ? 3e4 : 0;
+    const hace = Date.now() - C.act, cada = hace < 18e4 ? (c.hidden ? 15e3 : 5e3) : hace < 18e5 ? 2e4 : hace < 864e5 ? 6e4 : 0;
     if (ms == null && !cada) return;
     reloj = setTimeout(async () => { await mira(); programa(); }, ms == null ? cada : ms);
   }
   document.addEventListener("visibilitychange", () => programa(0));
+  addEventListener("pageshow", e => { if (e.persisted) programa(0); });
 
   // ---------- enviar ----------
   let pend = null;
