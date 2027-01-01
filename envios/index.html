@@ -338,6 +338,8 @@ async function sendNow(v){
     avisoCel();
     // La próxima compra empieza sin los productos de esta.
     try{ const d = JSON.parse(localStorage.getItem("rz-envio") || "{}"); d.sel = []; d.producto = ""; localStorage.setItem("rz-envio", JSON.stringify(d)); }catch(e){}
+    // Lo que se acaba de pedir sale del carrito.
+    try{ const c = JSON.parse(localStorage.getItem("rz-carrito") || "null"); if (c && c.items){ c.items = c.items.filter(x => !SEL.some(y => y.id === x.id)); c.paso = false; c.pago = ""; localStorage.setItem("rz-carrito", JSON.stringify(c)); } }catch(e){}
     const done = $("#done");
     done.innerHTML = '<div class="done"><h2>¡Listo! Recibimos tus datos 💛</h2><p>Te escribimos por WhatsApp cuando despachemos tu pedido, con tu número de guía.</p><textarea class="copy" id="msg" readonly hidden></textarea></div>';
     $("#msg").value = msg;
@@ -427,10 +429,21 @@ try{
     $("#prods").hidden = false; pintaSel();
   }
 }catch(e){}
+// Viene del carrito de la página: trae los productos y la forma de pago.
+try{
+  const q = new URLSearchParams(location.search), car = JSON.parse(localStorage.getItem("rz-carrito") || "null"), l = ((car && car.items) || []).filter(x => x && x.id && x.n);
+  if (q.get("carrito") === "1" && l.length){
+    SEL = l.map(x => ({id:String(x.id), n:String(x.n)})); abierto = false; form.elements.producto.value = "";
+    $("#prods").hidden = false; pintaSel();
+    $("#q-canal").textContent = "¿Por dónde prefieres que te escribamos?";
+    const p = {trans:"Transferencia bancaria", tarjeta:"Tarjeta de crédito"}[q.get("pago")], r = p && form.querySelector('input[name=pago][value="' + p + '"]');
+    if (r) r.checked = true;
+  }
+}catch(e){}
 // Si viene de pagar con Bold: deja marcado el pago y el producto.
 try{
   const q = new URLSearchParams(location.search);
-  if (q.get("pago") === "Bold"){
+  if ((q.get("pago") || "").toLowerCase() === "bold"){
     const opts = form.querySelector('input[name=pago]').closest(".opts");
     let r = form.querySelector('input[name=pago][value="Pago en línea (Bold)"]');
     if (!r){ const l = document.createElement("label"); l.className = "opt"; l.innerHTML = '<input type="radio" name="pago" value="Pago en línea (Bold)">Pagué en la página'; opts.prepend(l); r = l.querySelector("input"); }

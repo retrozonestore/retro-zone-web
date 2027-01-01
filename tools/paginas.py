@@ -11,7 +11,6 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = "https://retrozonestoree.com"
 FS = "https://firestore.googleapis.com/v1/projects/retro-zone-store/databases/(default)/documents"
 KEY = "AIzaSyCuSgJT5emwGKrw3pbL9bmO8u78Gw95T0E"
-PAGO_RE = re.compile(r"^https://checkout\.bold\.co/[A-Za-z0-9_/\-]+$")
 
 
 def get(path):
@@ -109,7 +108,7 @@ main{{max-width:1100px;margin:0 auto;padding:24px 20px 60px;display:grid;gap:32p
 .cap{{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}}h1{{margin:4px 0 8px;font-size:34px;line-height:1.15}}
 .pr{{font-size:24px;font-weight:600}}s{{color:var(--muted);font-weight:400;margin-right:8px}}
 .btn{{display:flex;align-items:center;justify-content:center;min-height:50px;padding:0 20px;margin-top:10px;background:var(--ink);color:var(--bg);text-decoration:none;font-size:13px;letter-spacing:.08em;text-transform:uppercase;font-weight:600;border:1px solid var(--ink)}}
-.btn.o{{background:transparent;color:var(--ink)}}ul{{padding-left:20px}}.mut{{color:var(--muted);font-size:14px}}
+button.btn{{width:100%;font-family:inherit;cursor:pointer}}.btn.o{{background:transparent;color:var(--ink)}}ul{{padding-left:20px}}.mut{{color:var(--muted);font-size:14px}}
 footer{{text-align:center;padding:30px;border-top:1px solid var(--line);color:var(--muted);font-size:14px}}
 </style>
 </head>
@@ -122,14 +121,17 @@ footer{{text-align:center;padding:30px;border-top:1px solid var(--line);color:va
 <span class="cap">{tipo}</span>
 <h1>{nombre}</h1>
 <div class="pr">{antes}{precio}</div>
-<a class="btn" href="{wa}" target="_blank" rel="noopener">Pedir por WhatsApp</a>
-{pago}<a class="btn o" href="https://ig.me/m/retrozonestore_" target="_blank" rel="noopener">Pedir por Instagram</a>
+<a class="btn" href="/?agregar={id}">Agregar al carrito</a>
+<button class="btn o" type="button" data-chat="{nombre}">Preguntar por este producto</button>
+<p class="mut">También puedes escribirnos por <a href="{wa}" target="_blank" rel="noopener">WhatsApp</a> o <a href="https://ig.me/m/retrozonestore_" target="_blank" rel="noopener">Instagram</a></p>
 {caract}{incluye}
 <p class="mut">{envio}</p>
 <p><a href="/#camaras">Ver todas las cámaras y productos disponibles</a></p>
 </div>
 </main>
 <footer>Retro Zone Store · Medellín, Colombia · <a href="/">retrozonestoree.com</a></footer>
+<script src="/bot.js" defer></script>
+<script src="/chat.js" defer></script>
 </body>
 </html>
 """
@@ -148,15 +150,13 @@ def pagina(c, url, fotos_ok):
     }
     if c.get("marca"):
         ld["brand"] = {"@type": "Brand", "name": c["marca"]}
-    pago = c.get("pago") if isinstance(c.get("pago"), str) and PAGO_RE.match(c["pago"]) else ""
     return PAGE.format(
         title=e(f"{nom} · {money(c.get('precio'))} · Retro Zone Store"), desc=e(desc), url=e(url), ogtitle=e(f"{nom} · {money(c.get('precio'))}"),
         img=e(img), ld=json.dumps(ld, ensure_ascii=False).replace("</", "<\\/"),
         fotos="".join(f'<img src="/{e(p)}" alt="{e(nom)} foto {i + 1}" loading="{"eager" if i == 0 else "lazy"}">' for i, p in enumerate(fotos_ok)),
-        tipo=e(c.get("tipo") or ""), nombre=e(nom),
+        id=e(urllib.parse.quote(str(c["id"]))), tipo=e(c.get("tipo") or ""), nombre=e(nom),
         antes=f"<s>{money(c['antes'])}</s>" if (c.get("antes") or 0) > (c.get("precio") or 0) else "", precio=money(c.get("precio")),
         wa=e("https://wa.me/573002507850?text=" + urllib.parse.quote(mensaje(c))),
-        pago=f'<a class="btn o" href="{e(pago)}" target="_blank" rel="noopener">Pagar con tarjeta, PSE o Nequi</a>\n' if pago else "",
         caract=("<h2 class=\"cap\">Características</h2><ul>" + "".join(f"<li>{e(x)}</li>" for x in caract) + "</ul>") if caract else "",
         incluye=(f"<h2 class=\"cap\">Incluye</h2><p>{e(' · '.join(c['incluye']))}</p>") if c.get("incluye") else "",
         envio="Envío a toda Colombia, pagado por quien compra. Despachamos al día siguiente de tu compra." + ("" if es_acc(c) else " Puedes separarla con el 50%."),

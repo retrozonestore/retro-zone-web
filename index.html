@@ -207,15 +207,50 @@ footer{border-top:1px solid var(--line);padding:48px 0 96px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .bhead{grid-column:1/-1;margin:14px 0 -20px;padding-bottom:8px;border-bottom:1px solid var(--line);font:600 20px/1.2 Oswald,"Inter Tight",sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--ink)}
 .bhead:first-child{margin-top:0}
+.otros{margin:6px 0 0;text-align:center;font-size:14px}
+/* Carrito */
+.side-r.rt{display:flex;align-items:center;gap:22px;padding:0}
+.side-r.rt:hover{text-decoration:none}
+.side-r.rt a:hover,.cartb:hover{text-decoration:underline;text-underline-offset:4px}
+.cartb{display:inline-flex;align-items:center;gap:7px;min-height:44px;white-space:nowrap}
+.cartb svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.cartb b{min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--ink);color:var(--bg);font-size:11px;letter-spacing:0;line-height:20px;text-align:center}
+.solo-pc{display:inline}
+@media(max-width:600px){.solo-pc{display:none}}
+.addb{justify-self:stretch;margin-top:12px;min-height:44px;padding:0 10px;border:1px solid var(--ink);font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:600}
+.addb:hover,.addb[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.cbody{padding:0 20px;display:grid;gap:20px}
+.cl{list-style:none;margin:0;padding:0}
+.cl li{display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.cl .img{aspect-ratio:1/1}
+.cl .nm{display:block;font-weight:500;line-height:1.3}
+.cl .pr{white-space:nowrap;font-variant-numeric:tabular-nums}
+.lk{min-height:44px;color:var(--muted);font-size:13px;text-decoration:underline;text-underline-offset:3px}
+.lk:hover{color:var(--ink)}
+.sug{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:52px;width:100%;text-align:left;padding:8px 14px;background:var(--paper)}
+.sug b{white-space:nowrap;font-weight:600}
+.tot{display:grid;gap:6px}
+.tot div{display:flex;justify-content:space-between;gap:12px}
+.tot .big{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}
+.pg{border:0;margin:0;padding:0;display:grid;gap:8px}
+.pg legend{padding:0;margin:0 0 10px;font-size:16px;font-weight:600}
+.pg label{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start;padding:13px 14px;border:1px solid var(--line);cursor:pointer}
+.pg label:has(input:checked){border-color:var(--ink)}
+.pg label:has(input:focus-visible){outline:2px solid var(--ink);outline-offset:2px}
+.pg input{width:18px;height:18px;margin:2px 0 0;accent-color:var(--ink)}
+.pg b{display:block;font-weight:600}
+.pg small{display:block;color:var(--muted);font-size:13px;line-height:1.45}
+.ya{display:grid;gap:10px;padding:16px;background:var(--paper)}
+.ya h3{margin:0;font-size:16px;font-weight:600}.ya p{margin:0;font-size:14px;color:var(--muted)}
 </style>
 </head>
 <body>
 <div class="promo cap" id="promo">Envíos a toda Colombia · Despacho al día siguiente</div>
 <header>
   <div class="in hd">
-    <a class="cap side-l hide" id="h-ig" href="#" target="_blank" rel="noopener">Instagram</a>
+    <a class="cap side-l" id="h-wa" href="#" target="_blank" rel="noopener">Escríbenos</a>
     <a class="logo" href="#inicio" aria-label="Retro Zone Store, inicio"><span class="lw">RETRO ZONE</span><span class="ls">STORE</span></a>
-    <a class="cap side-r" id="h-wa" href="#" target="_blank" rel="noopener">Escríbenos</a>
+    <div class="cap side-r rt"><a class="solo-pc" id="h-ig" href="#" target="_blank" rel="noopener">Instagram</a><button class="cap cartb" id="cart" type="button" aria-label="Carrito"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l1 12H4L5 8z"/><path d="M8.5 8V7a3.5 3.5 0 0 1 7 0v1"/></svg><span class="solo-pc">Carrito</span><b id="cart-n" hidden>0</b></button></div>
   </div>
   <nav class="in navc cap" aria-label="Secciones"><a href="#camaras" data-cat="todos">Tienda</a><a href="#camaras" data-cat="camaras">Cámaras</a><a href="#camaras" data-cat="accesorios" class="accl" hidden>Accesorios</a><a href="#camaras" data-cat="videojuegos" class="gml" hidden>Videojuegos</a><a href="#test">¿Cuál es para mí?</a><a href="#busco">Busca una parecida</a><a href="#comprar">Cómo comprar</a><a href="#pagos">Pagos y envíos</a><a href="#rastrea">Rastrea tu envío</a></nav>
 </header>
@@ -224,7 +259,7 @@ footer{border-top:1px solid var(--line);padding:48px 0 96px}
   <section class="herow"><div class="in hero">
     <span class="cap" id="count">Cámaras digitales</span>
     <h1>Lo mejor de los 2000</h1>
-    <p>Cámaras digitales, consolas y accesorios revisados uno por uno y listos para usar. Escoge el tuyo y escríbenos: te respondemos personalmente.</p>
+    <p>Cámaras digitales, consolas y accesorios revisados uno por uno y listos para usar. Agrega lo que te guste al carrito y, si tienes dudas, escríbenos: te respondemos personalmente.</p>
     <div class="cta hcta"><a class="btn" href="#camaras" data-cat="todos">Ver todo</a><a class="btn o" href="#test">Test: encuentra tu digicam ideal</a></div>
     <div class="strip" id="strip" aria-hidden="true"></div>
     <ul class="perks cap"><li>Envíos a toda Colombia</li><li>Envío asegurado</li><li>Despacho al día siguiente</li><li>Plan separe</li></ul>
@@ -274,12 +309,12 @@ footer{border-top:1px solid var(--line);padding:48px 0 96px}
 
   <section class="sec" id="comprar">
     <div class="in">
-      <span class="cap mut eb">Fácil y por chat</span><h2>Cómo comprar</h2>
-      <p class="lead">Todo pasa por chat, con una persona real del otro lado.</p>
+      <span class="cap mut eb">Fácil y acompañado</span><h2>Cómo comprar</h2>
+      <p class="lead">Compra desde la página, con una persona real del otro lado si la necesitas.</p>
       <div class="cols">
-        <div><span class="n cap mut">Paso 1</span><h3>Escoge tu cámara</h3><p>Mira sus características y toca “Pedir”.</p></div>
-        <div><span class="n cap mut">Paso 2</span><h3>Escríbenos</h3><p>Te confirmamos que sigue disponible y resolvemos tus dudas.</p></div>
-        <div><span class="n cap mut">Paso 3</span><h3>Paga y la enviamos</h3><p>Eliges cómo pagar, llenas tus datos de envío en un formulario corto y la despachamos a tu ciudad. Te mandamos el número de guía para que la rastrees.</p></div>
+        <div><span class="n cap mut">Paso 1</span><h3>Llena tu carrito</h3><p>Mira las características y toca “Agregar al carrito”. Puedes llevar varias cosas.</p></div>
+        <div><span class="n cap mut">Paso 2</span><h3>Escoge cómo pagar</h3><p>Por transferencia, tarjeta o plan separe. Te confirmamos por WhatsApp que sigue disponible y resolvemos tus dudas.</p></div>
+        <div><span class="n cap mut">Paso 3</span><h3>Pon tus datos y la enviamos</h3><p>Después de pagar, llenas un formulario corto y la despachamos a tu ciudad. Te mandamos el número de guía para que la rastrees.</p></div>
       </div>
     </div>
   </section>
@@ -381,6 +416,7 @@ function card(c, noCmp){
   const on = CMP.indexOf(c.id) >= 0;
   return '<div class="pcw"><button class="pc" data-open="' + esc(c.id) + '" aria-label="' + esc(c.marca + " " + c.modelo + ", " + money(c.precio) + (off(c) ? ", " + off(c) + "% de descuento" : "")) + '">' + imgBox(c, null, true) +
     '<div class="meta"><span class="cap mut">' + esc(c.marca || (isAcc(c) ? "Accesorio" : "")) + '</span><span class="nm">' + esc(c.modelo) + '</span><span class="pr">' + priceHTML(c) + "</span></div></button>" +
+    '<button class="addb" type="button" data-add="' + esc(c.id) + '" aria-pressed="' + enCar(c.id) + '">' + (enCar(c.id) ? "En tu carrito ✓" : "Agregar al carrito") + "</button>" +
     (noCmp ? "" : '<button class="cmpb" data-cmp="' + esc(c.id) + '" aria-pressed="' + on + '">' + (on ? "Comparando ✓" : "+ Comparar") + "</button>") + "</div>";
 }
 const RANGOS = [["a","Hasta $300.000",0,300000],["b","$300.000 a $450.000",300001,450000],["c","Más de $450.000",450001,9e12]];
@@ -563,10 +599,9 @@ function openDrawer(id){
   $("#drawer").innerHTML = '<div class="ov mid" data-close><aside class="dr prod" role="dialog" aria-modal="true" aria-labelledby="d-t">' +
     '<div class="top"><span class="cap">' + esc(c.marca || c.tipo || "") + '</span><button class="x" data-close aria-label="Cerrar">×</button></div><div class="pmedia">' + gal + "</div>" +
     '<div class="db"><div><span class="cap mut">' + esc(c.tipo || "") + '</span><h2 id="d-t">' + esc(c.modelo) + '</h2><div class="pr">' + (off(c) ? '<s class="mut" style="margin-right:8px">' + money(c.antes) + "</s>" : "") + money(c.precio) + (off(c) ? ' <span class="cap">-' + off(c) + "%</span>" : "") + "</div>" + (off(c) ? '<div class="mut" style="font-size:14px;margin-top:2px">Ahorras ' + money(c.antes - c.precio) + "</div>" : "") + "</div>" +
-    '<div style="display:grid;gap:8px"><a class="btn w" href="' + esc(waLink(c)) + '" target="_blank" rel="noopener">' + I_WA + "Pedir por WhatsApp</a>" +
-    (isPago(c) ? '<a class="btn o w" href="' + esc(c.pago) + '" target="_blank" rel="noopener" data-pagar="' + esc(c.modelo) + '">' + I_CARD + "Pagar con tarjeta, PSE o Nequi</a>" : "") +
-    '<a class="btn o w" href="' + esc(igDM()) + '" target="_blank" rel="noopener" data-copy="' + esc(msgFor(c)) + '">' + I_IG + "Pedir por Instagram</a></div>" +
-    (isPago(c) ? '<p class="mut" style="margin:-8px 0 0;font-size:13px">Pago seguro con Bold. El envío no está incluido: después de pagar llenas tus datos de envío y te confirmamos el valor.</p>' : "") +
+    '<div style="display:grid;gap:8px"><button class="btn w" type="button" data-add="' + esc(c.id) + '" aria-pressed="' + enCar(c.id) + '">' + (enCar(c.id) ? "En tu carrito ✓" : "Agregar al carrito") + '</button><button class="btn o w" type="button" data-chat="' + esc(nomC(c)) + '">Preguntar por ' + (isAcc(c) || isGame(c) ? "este producto" : "esta cámara") + "</button>" +
+    '<p class="mut otros">También puedes escribirnos por <a class="ul" href="' + esc(waLink(c)) + '" target="_blank" rel="noopener">WhatsApp</a> o <a class="ul" href="' + esc(igDM()) + '" target="_blank" rel="noopener" data-copy="' + esc(msgFor(c)) + '">Instagram</a></p></div>' +
+    (isPago(c) ? '<p class="mut" style="margin:-8px 0 0;font-size:13px">Puedes pagarla en línea con Bold: tarjeta, PSE o Nequi. El envío se cobra aparte.</p>' : "") +
     ((c.caract || []).length ? '<div><span class="cap mut">Características</span><ul class="specs" style="margin-top:10px">' + c.caract.map(x => "<li>" + esc(x) + "</li>").join("") + "</ul></div>" : "") +
     ((c.incluye || []).length ? '<div><span class="cap mut">Incluye</span><p class="inc" style="margin-top:8px">' + esc(c.incluye.join(" · ")) + "</p></div>" : "") +
     (c.ig ? '<a class="cap ul" style="justify-self:start" href="' + esc(c.ig) + '" target="_blank" rel="noopener">Ver más fotos y video en Instagram</a>' : "") +
@@ -820,6 +855,95 @@ document.addEventListener("keydown", e => {
   else if ((e.key === "ArrowRight" || e.key === "ArrowLeft") && $("#gal")){ e.preventDefault(); galGo(galIdx() + (e.key === "ArrowRight" ? 1 : -1)); }
 });
 
+/* ---------- Carrito ----------
+   Se guarda en el aparato de quien compra (rz-carrito): {items:[{id,n}], pago, paso}. Cada producto entra una sola vez.
+   Aquí no se cobra nada: Bold cobra con el link de cada producto; lo demás se cuadra por chat. */
+const I_BAG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l1 12H4L5 8z"/><path d="M8.5 8V7a3.5 3.5 0 0 1 7 0v1"/></svg>';
+let CAR = {items:[], pago:"", paso:false};
+const nomC = c => ((c.marca || "") + " " + String(c.modelo || "").trim()).trim();
+const enCar = id => CAR.items.some(x => x.id === id);
+function leerCar(){
+  try{ const d = JSON.parse(localStorage.getItem("rz-carrito") || "null"); CAR = {items:d && Array.isArray(d.items) ? d.items.filter(x => x && x.id).slice(0, 20) : [], pago:(d && d.pago) || "", paso:!!(d && d.paso)}; }catch(e){}
+}
+function guardaCar(){
+  try{ localStorage.setItem("rz-carrito", JSON.stringify(CAR)); }catch(e){}
+  pintaCar();
+}
+function pintaCar(){
+  const n = CAR.items.length, b = $("#cart-n"); b.textContent = n; b.hidden = !n;
+  $("#cart").setAttribute("aria-label", "Carrito, " + n + (n === 1 ? " producto" : " productos"));
+  document.querySelectorAll("[data-add]").forEach(x => { const on = enCar(x.dataset.add); x.setAttribute("aria-pressed", on); x.textContent = on ? "En tu carrito ✓" : "Agregar al carrito"; });
+}
+function agrega(id){
+  const c = findP(id); if (!c || enCar(id)) return false;
+  CAR.items.push({id:c.id, n:nomC(c)}); CAR.paso = false; CAR.pago = ""; guardaCar();
+  if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({path:"carrito: " + nomC(c), title:"Agregó al carrito", event:true});
+  return true;
+}
+// Lo que ya se vendió sale del carrito, salvo que la persona ya esté pagando.
+function revisaCar(){
+  const fuera = CAR.items.filter(x => !findP(x.id));
+  if (fuera.length && !CAR.paso){ CAR.items = CAR.items.filter(x => findP(x.id)); guardaCar(); toast("Ya no está disponible: " + fuera.map(x => x.n).join(", ")); }
+}
+function opcionesPago(l){
+  const o = [];
+  if (l.length === 1 && isPago(l[0])) o.push(["bold", "Tarjeta, PSE o Nequi", "Pagas ahora en la página segura de Bold."]);
+  o.push(["trans", "Transferencia", "Te confirmamos que está disponible y te pasamos los datos por WhatsApp."]);
+  if (!o.some(x => x[0] === "bold")) o.push(["tarjeta", "Tarjeta de crédito", "Te mandamos un link de pago seguro por WhatsApp."]);
+  if (l.length === 1 && !isAcc(l[0]) && !isGame(l[0])) o.push(["separe", "Plan separe", "Separas con el 50% (" + money(Math.round(l[0].precio / 2)) + ") y pagas el resto en máximo una semana."]);
+  return o;
+}
+function msgCar(l, pago){
+  const P = {trans:"Transferencia", tarjeta:"Tarjeta de crédito", separe:"Plan separe"};
+  return "Hola Retro Zone! Quiero comprar:\n" + l.map(c => "• " + nomC(c) + " · " + money(c.precio)).join("\n") + "\nTotal sin envío: " + money(l.reduce((s, c) => s + c.precio, 0)) + "\nForma de pago: " + P[pago] + "\n¿Siguen disponibles?".replace("Siguen disponibles", l.length > 1 ? "Siguen disponibles" : "Sigue disponible");
+}
+function carHTML(){
+  const top = '<div class="top"><span class="cap">Tu carrito</span><button class="x" data-close aria-label="Cerrar">×</button></div>';
+  const l = CAR.items.map(x => findP(x.id)).filter(Boolean);
+  if (!CAR.items.length) return top + '<div class="cbody" style="padding-top:44px;text-align:center"><p class="mut" style="margin:0">Todavía no has agregado nada.</p><button class="btn" data-close>Ver productos</button></div>';
+  const ops = opcionesPago(l); if (!ops.some(o => o[0] === CAR.pago)) CAR.pago = ops[0][0];
+  const sep = CAR.pago === "separe", total = l.reduce((s, c) => s + c.precio, 0);
+  const ya = '<div class="ya"><h3>' + (sep ? "¿Ya hiciste el abono?" : "¿Ya pagaste?") + "</h3><p>" + (sep ? "Llena tus datos para apartar la cámara a tu nombre." : "Dinos a dónde te lo enviamos. Tus productos ya salen puestos en el formulario.") + '</p><a class="btn w' + (CAR.paso ? "" : " o") + '" data-datos href="' + (sep ? "separe/" : "envios/?carrito=1&pago=" + CAR.pago) + '">Poner mis datos</a></div>';
+  if (!l.length) return top + '<div class="cbody" style="padding-top:20px"><p style="margin:0">' + esc(CAR.items.map(x => x.n).join(", ")) + "</p>" + ya + '<button class="lk" data-carclear>Vaciar carrito</button></div>';
+  const sug = D.acc.filter(c => !enCar(c.id)).slice(0, 2);
+  const boton = CAR.pago === "bold"
+    ? '<a class="btn w" data-pagar href="' + esc(l[0].pago) + '" target="_blank" rel="noopener">' + I_CARD + "Pagar " + money(total) + "</a>"
+    : '<a class="btn w" data-pagar href="' + esc(wa() ? "https://wa.me/" + wa() + "?text=" + encodeURIComponent(msgCar(l, CAR.pago)) : igDM()) + '" target="_blank" rel="noopener">' + I_WA + "Pedir por WhatsApp</a>";
+  return top + '<div class="cbody"><ul class="cl">' + l.map(c => "<li>" + imgBox(c, 0, false) + '<div><span class="nm">' + esc(nomC(c)) + '</span><button class="lk" data-quita="' + esc(c.id) + '" aria-label="Quitar ' + esc(nomC(c)) + '">Quitar</button></div><span class="pr">' + money(c.precio) + "</span></li>").join("") + "</ul>" +
+    sug.map(c => '<button class="sug" data-suma="' + esc(c.id) + '"><span>Agregar ' + esc(nomC(c)) + "</span><b>+ " + money(c.precio) + "</b></button>").join("") +
+    '<div class="tot"><div class="big"><span>Total</span><span>' + money(total) + '</span></div><div class="mut"><span>Envío por Coordinadora</span><span>Se cobra aparte</span></div></div>' +
+    (CAR.paso ? ya : "") +
+    '<fieldset class="pg"><legend>¿Cómo quieres pagar?</legend>' + ops.map(o => '<label><input type="radio" name="cpago" value="' + o[0] + '"' + (o[0] === CAR.pago ? " checked" : "") + "><span><b>" + o[1] + "</b><small>" + o[2] + "</small></span></label>").join("") + "</fieldset>" + boton +
+    (CAR.paso ? "" : ya) + "</div>";
+}
+function abreCar(){
+  if (!D) return;
+  if (!$("#cpanel")) last = document.activeElement;
+  revisaCar();
+  $("#drawer").innerHTML = '<div class="ov" data-close><aside class="dr" role="dialog" aria-modal="true" aria-label="Tu carrito" id="cpanel">' + carHTML() + "</aside></div>";
+  document.body.style.overflow = "hidden"; $("#cpanel .x").focus();
+}
+function refrescaCar(){ const p = $("#cpanel"); if (p){ const y = p.scrollTop; p.innerHTML = carHTML(); p.scrollTop = y; } }
+document.addEventListener("click", e => {
+  if (!D) return;
+  if (e.target.closest("#cart")){ abreCar(); return; }
+  const ad = e.target.closest("[data-add]");
+  if (ad){ const id = ad.dataset.add, nuevo = agrega(id); if (!nuevo || ad.closest(".dr")) abreCar(); else toast("Agregado a tu carrito"); return; }
+  const su = e.target.closest("[data-suma]"); if (su){ agrega(su.dataset.suma); refrescaCar(); $("#cpanel .x").focus(); return; }
+  const qu = e.target.closest("[data-quita]"); if (qu){ CAR.items = CAR.items.filter(x => x.id !== qu.dataset.quita); CAR.paso = false; guardaCar(); refrescaCar(); $("#cpanel .x").focus(); return; }
+  if (e.target.closest("[data-carclear]")){ CAR = {items:[], pago:"", paso:false}; guardaCar(); refrescaCar(); return; }
+  if (e.target.closest("[data-pagar]")){ CAR.paso = true; guardaCar(); setTimeout(() => { refrescaCar(); const p = $("#cpanel"); if (p) p.scrollTop = 0; }, 400); return; }
+  if (e.target.closest("[data-datos]") && CAR.pago === "separe"){
+    try{ const d = JSON.parse(localStorage.getItem("rz-separe") || "{}") || {}; d.producto = CAR.items.map(x => x.n).join(", "); localStorage.setItem("rz-separe", JSON.stringify(d)); }catch(err){}
+  }
+});
+document.addEventListener("change", e => {
+  if (e.target.name !== "cpago") return;
+  CAR.pago = e.target.value; CAR.paso = false; guardaCar(); refrescaCar(); const r = $("#cpanel input[name=cpago]:checked"); if (r) r.focus({preventScroll:true});
+});
+window.addEventListener("storage", e => { if (e.key === "rz-carrito" && D){ leerCar(); pintaCar(); refrescaCar(); } });
+window.addEventListener("pageshow", e => { if (e.persisted && D){ leerCar(); pintaCar(); refrescaCar(); } });
+
 // Catálogo en vivo: lo publica Retro Zone Control en Firebase. Si no responde, usa la copia guardada en esta página.
 const FB = "https://firestore.googleapis.com/v1/projects/retro-zone-store/databases/(default)/documents/";
 const FBK = "?key=AIzaSyCuSgJT5emwGKrw3pbL9bmO8u78Gw95T0E";
@@ -853,8 +977,11 @@ try{ if (doc && doc.fields && doc.fields.json) live = JSON.parse(doc.fields.json
 try{
   D = live && live.camaras && live.camaras.length ? live : JSON.parse($("#catalogo-data").textContent); D.camaras = D.camaras || []; D.config = D.config || {};
   D.all = D.camaras.slice(); D.acc = D.camaras.filter(isAcc); D.games = D.camaras.filter(isGame); D.camaras = D.camaras.filter(c => !isAcc(c) && !isGame(c));
-  renderStatic(); renderAcc();
+  leerCar(); renderStatic(); renderAcc(); pintaCar(); revisaCar();
   setTimeout(() => { const h = location.hash && document.getElementById(location.hash.slice(1)); if (h) h.scrollIntoView(); }, 60); renderStrip(); renderGrid(); renderQuiz();
+  // Desde la página de un producto: /?agregar=ID
+  const ag = new URLSearchParams(location.search).get("agregar");
+  if (ag){ history.replaceState(null, "", location.pathname + location.hash); if (findP(ag)){ agrega(ag); abreCar(); } else toast("Ese producto ya no está disponible"); } else if (location.hash === "#carrito") abreCar();
 }catch(err){ $("#grid").innerHTML = '<p class="empty">No pudimos cargar las cámaras. Recarga la página o escríbenos por Instagram.</p>'; }
 })();
 }
@@ -872,6 +999,8 @@ document.addEventListener("click", function(e){
   }
 });
 </script>
+<script src="bot.js" defer></script>
+<script src="chat.js" defer></script>
 <script data-goatcounter="https://retrozonestoree.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
