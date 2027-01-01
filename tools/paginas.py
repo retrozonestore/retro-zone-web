@@ -99,12 +99,12 @@ PAGE = """<!DOCTYPE html>
 <meta name="theme-color" content="#2A1155">
 <script type="application/ld+json">{ld}</script>
 <style>
-:root{{color-scheme:light dark;--bg:light-dark(#fff,#120E1C);--ink:light-dark(#2A1155,#EEE9F7);--muted:light-dark(#5E577A,#A69FBA);--line:light-dark(#E7E2F2,#2E2645);--paper:light-dark(#F2EEFA,#1E1830)}}
+:root{{color-scheme:light;--bg:light-dark(#fff,#120E1C);--ink:light-dark(#2A1155,#EEE9F7);--muted:light-dark(#5E577A,#A69FBA);--line:light-dark(#E7E2F2,#2E2645);--paper:light-dark(#F2EEFA,#1E1830)}}
 *{{box-sizing:border-box}}body{{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}}
 a{{color:inherit}}.bar{{background:#2A1155;color:#fff;text-align:center;padding:9px;font-size:12px;letter-spacing:.08em;text-transform:uppercase}}
 header{{text-align:center;padding:18px;border-bottom:1px solid var(--line)}}header a{{text-decoration:none;font-weight:700;letter-spacing:.12em}}
 main{{max-width:1100px;margin:0 auto;padding:24px 20px 60px;display:grid;gap:32px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}}
-.fotos{{display:grid;gap:8px}}.fotos img{{width:100%;aspect-ratio:4/5;object-fit:contain;background:var(--paper)}}
+.fotos{{display:grid;gap:8px}}.fotos span{{display:block;background:#EFEFF0;isolation:isolate}}.fotos img{{display:block;width:100%;aspect-ratio:4/5;object-fit:contain;mix-blend-mode:multiply}}
 .cap{{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}}h1{{margin:4px 0 8px;font-size:34px;line-height:1.15}}
 .pr{{font-size:24px;font-weight:600}}s{{color:var(--muted);font-weight:400;margin-right:8px}}
 .btn{{display:flex;align-items:center;justify-content:center;min-height:50px;padding:0 20px;margin-top:10px;background:var(--ink);color:var(--bg);text-decoration:none;font-size:13px;letter-spacing:.08em;text-transform:uppercase;font-weight:600;border:1px solid var(--ink)}}
@@ -153,7 +153,7 @@ def pagina(c, url, fotos_ok):
     return PAGE.format(
         title=e(f"{nom} · {money(c.get('precio'))} · Retro Zone Store"), desc=e(desc), url=e(url), ogtitle=e(f"{nom} · {money(c.get('precio'))}"),
         img=e(img), ld=json.dumps(ld, ensure_ascii=False).replace("</", "<\\/"),
-        fotos="".join(f'<img src="/{e(p)}" alt="{e(nom)} foto {i + 1}" loading="{"eager" if i == 0 else "lazy"}">' for i, p in enumerate(fotos_ok)),
+        fotos="".join(f'<span><img src="/{e(p)}" alt="{e(nom)} foto {i + 1}" loading="{"eager" if i == 0 else "lazy"}"></span>' for i, p in enumerate(fotos_ok)),
         id=e(urllib.parse.quote(str(c["id"]))), tipo=e(c.get("tipo") or ""), nombre=e(nom),
         antes=f"<s>{money(c['antes'])}</s>" if (c.get("antes") or 0) > (c.get("precio") or 0) else "", precio=money(c.get("precio")),
         wa=e("https://wa.me/573002507850?text=" + urllib.parse.quote(mensaje(c))),

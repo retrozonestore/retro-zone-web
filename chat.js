@@ -41,13 +41,13 @@
   .rzc .cs>div{display:flex;flex-direction:column;border:1px solid var(--l);border-radius:14px;overflow:hidden}
   .rzc .cs .ver{all:unset;box-sizing:border-box;cursor:pointer;display:block;flex:1;padding-bottom:4px}
   .rzc .cs .ver:focus-visible{outline:2px solid var(--a);outline-offset:-2px}
-  .rzc .cs .ft{display:block;aspect-ratio:1/1;background:#fff;overflow:hidden}
-  .rzc .cs img{display:block;width:100%;height:100%;object-fit:cover}
+  .rzc .cs .ft{display:block;aspect-ratio:1/1;background:#EFEFF0;isolation:isolate;overflow:hidden}
+  .rzc .cs img{mix-blend-mode:multiply;display:block;width:100%;height:100%;object-fit:cover}
   .rzc .cs strong,.rzc .cs em{display:block;padding:7px 10px 0;font-size:14px;line-height:1.25;font-weight:600;font-style:normal;color:var(--i)}
   .rzc .cs em{padding-top:2px;font-weight:400}
   .rzc .cs .lq{min-height:44px;margin:4px 8px 8px;border:0;border-radius:10px;background:var(--p);color:var(--i);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
   .rzc .gf{display:flex;gap:8px;width:100%;overflow-x:auto;scroll-snap-type:x mandatory;flex:none}
-  .rzc .gf img{width:72%;aspect-ratio:1/1;object-fit:cover;border-radius:14px;flex:none;scroll-snap-align:start;background:#fff}
+  .rzc .gf img{width:72%;aspect-ratio:1/1;object-fit:cover;border-radius:14px;flex:none;scroll-snap-align:start}
   .rzc .op{display:flex;flex-wrap:wrap;gap:8px}
   .rzc .op button,.rzc .op a{display:inline-flex;align-items:center;min-height:44px;padding:0 15px;border:1px solid light-dark(#4A1F9E,#A78BFA);border-radius:22px;background:none;color:light-dark(#4A1F9E,#C9B6FF);font:inherit;font-size:15px;text-decoration:none;cursor:pointer}
   .rzc .ms>span{align-self:center;font-size:13px;color:var(--m);text-align:center}
