@@ -112,6 +112,10 @@ body .flt button{text-transform:uppercase;letter-spacing:.08em;font-size:12px;fo
 .pcw .meta .pr{font-weight:600}
 .pcw .cmpb{justify-self:start;padding-inline:0}
 .pcw .addb:last-child{margin-bottom:44px}
+.gm{margin:0 0 10px;height:28px;border-bottom:1px solid var(--line);font:600 13px/20px "Inter Tight",system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
+.gm:not(:empty){border-color:var(--ink)}
+.gm small{font-size:11px;font-weight:500;color:var(--muted);letter-spacing:0;margin-left:3px}
+.pm .meta .cap{display:none}
 /* El blanco de la foto toma el gris del fondo; la foto guardada no cambia. */
 .img{background:var(--foto);isolation:isolate}
 .img img{mix-blend-mode:multiply}
@@ -556,7 +560,14 @@ function renderGrid(){
   if (sort === "desc") list = list.slice().sort((a, b) => b.precio - a.precio);
   const RK = {camaras:0, videojuegos:1, accesorios:2}, grp = c => catOf(c) === "camaras" ? (c.marca || "Otras marcas") : catOf(c) === "videojuegos" ? "Videojuegos y consolas" : "Accesorios";
   if (sort === "marca") list = list.slice().sort((a, b) => (RK[catOf(a)] - RK[catOf(b)]) || grp(a).localeCompare(grp(b), "es") || String(a.modelo).localeCompare(String(b.modelo), "es", {numeric:true}));
-  $("#grid").innerHTML = list.length ? list.map(c => card(c, catOf(c) !== "camaras")).join("") : '<p class="empty">Por ahora no hay productos aquí. Escríbenos y te avisamos cuando lleguen nuevos.</p>';
+  // Por marca: nombre pequeño encima de la primera de cada una, sin dejar huecos entre marcas.
+  const porMarca = sort === "marca" && brand === "Todas" && new Set(list.map(grp)).size > 1;
+  $("#grid").classList.toggle("pm", porMarca);
+  $("#grid").innerHTML = list.length ? list.map((c, i) => {
+    const h = card(c, catOf(c) !== "camaras"); if (!porMarca) return h;
+    const sigue = i && grp(list[i - 1]) === grp(c), t = sigue ? '<div class="gm"></div>' : '<h3 class="gm">' + esc(grp(c)) + " <small>" + list.filter(x => grp(x) === grp(c)).length + "</small></h3>";
+    return h.replace('<div class="pcw">', () => '<div class="pcw">' + t);
+  }).join("") : '<p class="empty">Por ahora no hay productos aquí. Escríbenos y te avisamos cuando lleguen nuevos.</p>';
   const inCat = D.all.filter(c => cat === "todos" || catOf(c) === cat);
   const brands = cat === "camaras" ? ["Todas"].concat([...new Set(inCat.map(c => c.marca).filter(Boolean))].sort()) : [];
   $("#ttl").textContent = list.length + (list.length === 1 ? " producto" : " productos");
