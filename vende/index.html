@@ -10,7 +10,7 @@
 <meta property="og:description" content="¿Tienes una cámara digital que ya no usas? Véndesela a Retro Zone o úsala como parte de pago.">
 <meta property="og:image" content="https://retrozonestoree.com/thumb.png">
 <meta name="theme-color" content="#2A1155">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600&family=Oswald:wght@500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Oswald:wght@600&display=swap">
 <style>
 /* VOICE: cálida y clara, de tienda pequeña que cuida cada pedido.
    IDEA: la etiqueta de envío pegada en la caja; el formulario se llena como un rótulo.
@@ -24,24 +24,24 @@
   --lcd:light-dark(#2A1155,#1A0B38);--lcd-ink:light-dark(#E4DAFB,#D6C8FA);--err:light-dark(#B3303F,#FF8F9C)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;
   padding:env(safe-area-inset-top,0px) max(16px,env(safe-area-inset-right,0px)) calc(32px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
-h1,h2{font-family:Archivo,system-ui,sans-serif;margin:0;line-height:1.05;text-wrap:balance}
+h1,h2{font-family:"Instrument Sans",system-ui,sans-serif;margin:0;line-height:1.05;text-wrap:balance}
 .wrap{max-width:680px;margin:0 auto}
 header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 0}
 .logo{display:grid;line-height:1;color:var(--ink)}
-.logo b{font-family:Oswald,Archivo,sans-serif;font-weight:600;font-size:25px;letter-spacing:.02em}
+.logo b{font-family:Oswald,"Instrument Sans",sans-serif;font-weight:600;font-size:25px;letter-spacing:.02em}
 .logo small{font-size:9px;letter-spacing:.45em;font-weight:500;margin-top:4px}
 .logo i{width:12px;height:12px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px var(--soft)}
 .intro{padding:8px 0 22px;max-width:620px}
-.intro h1{font-size:clamp(32px,7vw,46px);font-weight:800}
+.intro h1{font-size:clamp(32px,7vw,46px);font-weight:600;letter-spacing:-.03em}
 .intro p{color:var(--muted);margin:10px 0 0}
 .intro p.viaje{color:var(--ink);background:var(--soft);border-radius:14px;padding:12px 14px;margin-top:14px}
 .grid{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;align-items:start}
 
 form{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:clamp(18px,3vw,28px)}
 fieldset{border:0;margin:0 0 6px;padding:0}
-legend{font-family:Archivo,system-ui,sans-serif;font-weight:800;font-size:20px;padding:0;margin:0 0 12px}
+legend{font-family:"Instrument Sans",system-ui,sans-serif;font-weight:600;font-size:20px;padding:0;margin:0 0 12px}
 .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
 @media(max-width:520px){.row2{grid-template-columns:minmax(0,1fr)}}
 label.f{display:block;margin:0 0 14px}
@@ -57,13 +57,13 @@ input[aria-invalid=true]{border-color:var(--err)}
 .opt:has(input:checked){border-color:var(--accent);background:var(--soft)}
 .q{font-size:14px;font-weight:600;margin:4px 0 8px}
 .q.bad{color:var(--err)}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 20px;border-radius:14px;border:1px solid var(--accent);background:var(--accent);color:var(--on-accent);font:600 16px Inter,system-ui,sans-serif;text-decoration:none;cursor:pointer;width:100%}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 20px;border-radius:14px;border:1px solid var(--accent);background:var(--accent);color:var(--on-accent);font:600 16px "Instrument Sans",system-ui,sans-serif;text-decoration:none;cursor:pointer;width:100%}
 .btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
 .btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .privacy{font-size:13px;color:var(--muted);margin:12px 0 0}
 .label{background:var(--lcd);color:var(--lcd-ink);border-radius:22px;padding:22px}
 .label .t{font-size:13px;opacity:.75;margin:0 0 4px}
-.label h2{color:#fff;font-size:26px;font-weight:800;overflow-wrap:anywhere}
+.label h2{color:#fff;font-size:26px;font-weight:600;overflow-wrap:anywhere}
 .label dl{margin:16px 0 0;display:grid;gap:10px}
 .label dt{font-size:13px;opacity:.7}
 .label dd{margin:0;color:#fff;font-weight:500;overflow-wrap:anywhere}

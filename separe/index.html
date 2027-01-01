@@ -10,7 +10,7 @@
 <meta property="og:description" content="Separa tu cámara de Retro Zone Store con el 50%.">
 <meta property="og:image" content="https://retrozonestoree.com/thumb.png">
 <meta name="theme-color" content="#2A1155">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600&family=Oswald:wght@500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Oswald:wght@600&display=swap">
 <style>
 /* VOICE: cálida y clara, de tienda pequeña que cuida cada pedido.
    IDEA: la etiqueta de envío pegada en la caja; el formulario se llena como un rótulo.
@@ -24,24 +24,24 @@
   --lcd:light-dark(#2A1155,#1A0B38);--lcd-ink:light-dark(#E4DAFB,#D6C8FA);--err:light-dark(#B3303F,#FF8F9C)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;
   padding:env(safe-area-inset-top,0px) max(16px,env(safe-area-inset-right,0px)) calc(32px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
-h1,h2{font-family:Archivo,system-ui,sans-serif;margin:0;line-height:1.05;text-wrap:balance}
+h1,h2{font-family:"Instrument Sans",system-ui,sans-serif;margin:0;line-height:1.05;text-wrap:balance}
 .wrap{max-width:680px;margin:0 auto}
 header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 0}
 .logo{display:grid;line-height:1;color:var(--ink)}
-.logo b{font-family:Oswald,Archivo,sans-serif;font-weight:600;font-size:25px;letter-spacing:.02em}
+.logo b{font-family:Oswald,"Instrument Sans",sans-serif;font-weight:600;font-size:25px;letter-spacing:.02em}
 .logo small{font-size:9px;letter-spacing:.45em;font-weight:500;margin-top:4px}
 .logo i{width:12px;height:12px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px var(--soft)}
 .intro{padding:8px 0 22px;max-width:620px}
-.intro h1{font-size:clamp(32px,7vw,46px);font-weight:800}
+.intro h1{font-size:clamp(32px,7vw,46px);font-weight:600;letter-spacing:-.03em}
 .intro p{color:var(--muted);margin:10px 0 0}
 .intro p.viaje{color:var(--ink);background:var(--soft);border-radius:14px;padding:12px 14px;margin-top:14px}
 .grid{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;align-items:start}
 
 form{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:clamp(18px,3vw,28px)}
 fieldset{border:0;margin:0 0 6px;padding:0}
-legend{font-family:Archivo,system-ui,sans-serif;font-weight:800;font-size:20px;padding:0;margin:0 0 12px}
+legend{font-family:"Instrument Sans",system-ui,sans-serif;font-weight:600;font-size:20px;padding:0;margin:0 0 12px}
 .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
 @media(max-width:520px){.row2{grid-template-columns:minmax(0,1fr)}}
 label.f{display:block;margin:0 0 14px}
@@ -57,13 +57,13 @@ input[aria-invalid=true]{border-color:var(--err)}
 .opt:has(input:checked){border-color:var(--accent);background:var(--soft)}
 .q{font-size:14px;font-weight:600;margin:4px 0 8px}
 .q.bad{color:var(--err)}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 20px;border-radius:14px;border:1px solid var(--accent);background:var(--accent);color:var(--on-accent);font:600 16px Inter,system-ui,sans-serif;text-decoration:none;cursor:pointer;width:100%}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 20px;border-radius:14px;border:1px solid var(--accent);background:var(--accent);color:var(--on-accent);font:600 16px "Instrument Sans",system-ui,sans-serif;text-decoration:none;cursor:pointer;width:100%}
 .btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
 .btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .privacy{font-size:13px;color:var(--muted);margin:12px 0 0}
 .label{background:var(--lcd);color:var(--lcd-ink);border-radius:22px;padding:22px}
 .label .t{font-size:13px;opacity:.75;margin:0 0 4px}
-.label h2{color:#fff;font-size:26px;font-weight:800;overflow-wrap:anywhere}
+.label h2{color:#fff;font-size:26px;font-weight:600;overflow-wrap:anywhere}
 .label dl{margin:16px 0 0;display:grid;gap:10px}
 .label dt{font-size:13px;opacity:.7}
 .label dd{margin:0;color:#fff;font-weight:500;overflow-wrap:anywhere}
@@ -77,14 +77,14 @@ input[aria-invalid=true]{border-color:var(--err)}
 textarea.copy{width:100%;min-height:200px;font:14px/1.5 ui-monospace,Menlo,monospace;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:12px;padding:12px}
 @media(prefers-reduced-motion:no-preference){.label dd{transition:opacity .2s}}
 .cat{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin:0 0 10px}
-.cat button{display:grid;align-content:start;gap:6px;padding:6px 6px 9px;border:1px solid var(--line);border-radius:14px;background:var(--field);color:var(--ink);font:500 13px/1.25 Inter,system-ui,sans-serif;text-align:center;cursor:pointer;overflow-wrap:anywhere}
+.cat button{display:grid;align-content:start;gap:6px;padding:6px 6px 9px;border:1px solid var(--line);border-radius:14px;background:var(--field);color:var(--ink);font:500 13px/1.25 "Instrument Sans",system-ui,sans-serif;text-align:center;cursor:pointer;overflow-wrap:anywhere}
 .ft{display:block;aspect-ratio:1/1;border-radius:10px;background:#fff;overflow:hidden}
 .ft img{display:block;width:100%;height:100%;object-fit:cover}
 .sel{display:flex;align-items:center;gap:14px;padding:10px;margin:0 0 10px;border:1px solid var(--accent);border-radius:16px;background:var(--soft)}
 .val{display:block;margin-top:3px;font-weight:700;color:var(--accent);white-space:nowrap}
 .sel .ft{flex:0 0 112px}
 .sel b{display:block;flex:1;overflow-wrap:anywhere}
-.sel button,.mas{min-height:44px;padding:0 10px;border:0;background:none;color:var(--accent);font:600 14px Inter,system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.sel button,.mas{min-height:44px;padding:0 10px;border:0;background:none;color:var(--accent);font:600 14px "Instrument Sans",system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .mas{display:block;margin:0 auto 12px}
 @media(max-width:400px){.sel .ft{flex-basis:88px}}
 .cuenta{margin:-4px 0 16px;padding:12px 14px;border-radius:14px;background:var(--soft);font-size:15px}

@@ -18,7 +18,7 @@
 
   const css = document.createElement("style");
   css.textContent = `
-  .rzb,.rzc{--b:light-dark(#FFFFFF,#1C1729);--i:light-dark(#2A1155,#EEE9F7);--m:light-dark(#5E577A,#A69FBA);--l:light-dark(#DDD6EC,#3A3152);--p:light-dark(#F2EEFA,#2A2340);--a:#4A1F9E;box-sizing:border-box;font:16px/1.45 "Inter Tight",system-ui,-apple-system,"Segoe UI",sans-serif}
+  .rzb,.rzc{--b:light-dark(#FFFFFF,#1C1729);--i:light-dark(#2A1155,#EEE9F7);--m:light-dark(#5E577A,#A69FBA);--l:light-dark(#DDD6EC,#3A3152);--p:light-dark(#F2EEFA,#2A2340);--a:#4A1F9E;box-sizing:border-box;font:16px/1.45 "Instrument Sans","Inter Tight",system-ui,-apple-system,"Segoe UI",sans-serif}
   .rzc *{box-sizing:border-box}
   .rzb{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:30;width:60px;height:60px;padding:0;border:0;border-radius:50%;background:var(--a);color:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 6px 22px rgba(0,0,0,.28)}
   .rzb:hover{background:#3B1782}
