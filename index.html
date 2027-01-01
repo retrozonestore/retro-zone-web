@@ -68,8 +68,6 @@ body .flt button{font-size:14px;font-weight:500}
 .track{display:flex;gap:10px;max-width:520px;margin:0 auto;flex-wrap:wrap;justify-content:center}
 .track input{flex:1 1 220px;min-height:50px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);font:inherit;font-size:16px;padding:0 16px;letter-spacing:.04em}
 .track .btn{flex:0 0 auto}
-.tsteps{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 26px;margin:22px auto 0;color:var(--muted);font-size:14px;max-width:720px}
-.tsteps b{color:var(--ink);font-weight:600;margin-right:6px}
 .rec{margin:clamp(22px,4vw,44px) 0 0;justify-self:start;font-weight:500;font-size:clamp(21px,2vw,26px);letter-spacing:-.025em;line-height:1.15}
 .strip{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;width:100%}
 .strip button{text-align:left;min-width:0;display:grid;align-content:start}
@@ -97,10 +95,28 @@ body .flt button{font-size:14px;font-weight:500}
   .herow .hero{--tira:min(100%,max(700px,(100vh - 478px)*5 + 56px));padding-block:clamp(18px,3.2vh,40px) clamp(28px,4vw,48px);gap:12px}
   .hero #count{display:none}
   .herow .hero h1{font-size:clamp(44px,min(5.4vw,8.4vh),76px);max-width:none}
-  .herow .hero p{max-width:74ch;font-size:16px;line-height:1.5}
+  .herow .hero p{max-width:88ch;font-size:16px;line-height:1.5}
   .hero .hcta{margin-top:4px}.hero .hcta .btn{min-height:46px}
   .rec{width:var(--tira);justify-self:center;text-align:left;margin-top:clamp(6px,1.8vh,24px)}
   .strip{width:var(--tira)}
+}
+/* Todo en mayúsculas (decidido por la dueña), menos lo que escribe la persona y el chat. */
+body{text-transform:uppercase;font-size:14px;letter-spacing:.015em}
+button,summary{text-transform:inherit;letter-spacing:inherit}
+input,textarea,select,.rzb,.rzc{text-transform:none;letter-spacing:0}
+input::placeholder{text-transform:uppercase;font-size:14px}
+.navc.cap,.side-l.cap,.side-r.cap,.cartb.cap,.cap{font-size:13px}
+.herow .hero h1{letter-spacing:-.035em}
+body .sec h2{font-size:clamp(23px,2.5vw,33px);letter-spacing:-.025em}
+.herow .hero p,.sec .lead{font-size:14px!important;letter-spacing:.02em}
+.meta .nm,.meta .pr,.strip .nm,.strip .pr,.perks b{font-size:13.5px}.perks span,.acs p,.acs ol{font-size:13px}
+.btn,.addb{font-size:13px;letter-spacing:.04em}
+.pcw .addb,.pcw .cmpb{font-size:12px;text-transform:uppercase}
+.marcas button{font-size:clamp(16px,1.45vw,19px)}
+@media(min-width:1100px){.pan .qo{grid-template-columns:1fr 1fr}}
+@media(max-width:700px){
+  .pan .chips{gap:6px}.pan .chips button{font-size:11.5px;padding:8px 10px}
+  footer .fcols{display:grid;grid-template-columns:1fr 1fr;gap:24px 16px;text-align:left;justify-items:start}footer .fcols>div{justify-items:start;text-align:left;font-size:12.5px}
 }
 .aviso{margin:0;max-width:46ch;border:1px solid var(--ink);padding:12px 16px;font-size:15px}
 .ul{border-bottom:1px solid currentColor;padding-bottom:2px}
@@ -193,17 +209,40 @@ body .flt button{font-size:14px;font-weight:500}
 .ctab .best{font-weight:600}
 .empty{grid-column:1/-1;padding:60px 0;text-align:center;color:var(--muted)}
 
-.sec{padding:clamp(48px,6vw,80px) 0;border-top:1px solid var(--line)}
+.sec{padding:clamp(32px,4vw,56px) 0;border-top:1px solid var(--line)}
 .sec h2{text-align:center;margin:0 auto 12px;max-width:22ch;text-wrap:balance;font-weight:600;font-size:clamp(26px,3.6vw,40px);letter-spacing:-.025em;line-height:1.05}
 .sec .lead{margin:0 auto 36px;color:var(--muted);max-width:52ch;text-align:center}
 .sec .eb{display:block;text-align:center;margin-bottom:10px}
-.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:0;border-top:1px solid var(--line)}
-.cols>div{padding:26px 22px;border-bottom:1px solid var(--line);text-align:center}
-.cols h3{margin:0 0 6px;font-size:16px;font-weight:600}
-.cols p{margin:0;color:var(--muted)}
-.cols .n{display:block;margin-bottom:14px}
-
-.quiz{max-width:640px;margin:0 auto}
+/* Escoger: dos paneles lado a lado. El que muestra resultados pasa a ocupar todo el ancho. */
+.duo>.in{display:grid;gap:14px}
+.pan{background:var(--foto);padding:clamp(24px,3vw,38px) clamp(18px,2.6vw,34px);min-width:0;scroll-margin-top:calc(var(--menu,64px) - var(--pad,0px) + 12px)}
+.pan h2,.ayt h2{text-align:left;margin-inline:0}
+.pan .lead,.ayt .lead{text-align:left;margin:0 0 20px}
+.pan .track{justify-content:flex-start;max-width:none}
+.pan .parc{justify-content:flex-start;max-width:none;margin-inline:0}.pan .parl{text-align:left;margin-top:18px}
+.pan .chips button,.pan .qo button,.pan .track input{background:var(--bg)}
+.pan .qq,.pan #quiz>.cap{text-align:left}.pan .qq{margin:4px 0 12px;font-size:17px}
+.pan .qo button{min-height:50px;padding:9px 14px}
+.pan .img{background:var(--bg);aspect-ratio:1/1}
+.pan .track{flex-wrap:nowrap}.pan .track input{flex:1 1 0;min-width:0}
+.pan .quiz{max-width:none}
+.pan .res,#par-res .res{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(calc(50% - 7px),200px),1fr));justify-content:start;gap:22px 14px}
+.pan .res .why{text-align:left}.pan .res .nm{min-height:0}
+@media(min-width:860px){.pan .res,#par-res .res{grid-template-columns:repeat(auto-fill,minmax(200px,230px))}}
+@media(min-width:860px){.duo>.in{grid-template-columns:1fr 1fr}.pan:has(.res){grid-column:1/-1}}
+/* Ayuda: se abre solo lo que cada quien necesita. */
+.ayu>.in{display:grid;gap:26px}
+.ayt .cta{justify-content:flex-start}
+@media(min-width:860px){.ayu>.in{grid-template-columns:minmax(0,1fr) minmax(0,1.9fr);gap:60px}.ayt{position:sticky;top:calc(var(--menu,64px) + 20px);align-self:start}}
+.acs{border-top:1px solid var(--line)}
+.acs details{border-bottom:1px solid var(--line);scroll-margin-top:calc(var(--menu,64px) - var(--pad,0px) + 8px)}
+.acs summary{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:58px;font-weight:600;cursor:pointer;list-style:none}
+.acs summary::-webkit-details-marker{display:none}
+.acs summary::after{content:"+";font-size:22px;font-weight:400;line-height:1}
+.acs details[open] summary::after{content:"–"}
+.acs p,.acs ol{margin:0 0 14px;color:var(--muted);max-width:68ch}.acs ol{padding-left:20px;display:grid;gap:8px}
+.acs b{color:var(--ink);font-weight:600}
+.acs .track{justify-content:flex-start;margin:0 0 20px}.acs details>.btn{margin-bottom:20px}
 .qq{font-size:22px;font-weight:500;margin:6px 0 18px;text-align:center}
 #quiz>.cap{display:block;text-align:center}
 .qlink{display:block;margin:18px auto 0}
@@ -229,14 +268,14 @@ body .flt button{font-size:14px;font-weight:500}
 .btn.w{width:100%}
 .btn svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 
-footer{border-top:1px solid var(--line);padding:48px 0 96px}
+footer{border-top:1px solid var(--line);padding:32px 0 88px}
 .fcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:28px}
 .fcols h4{margin:0 0 12px}
 .fcols a,.fcols span{display:block;padding:4px 0;color:var(--muted)}
 .fcols a:hover{color:var(--ink)}
 .fcols{text-align:left}
 @media(max-width:600px){.fcols{text-align:center}}
-.copy{margin-top:40px;color:var(--muted);font-size:13px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.copy{margin-top:24px;color:var(--muted);font-size:13px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
 
 .ov{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:50;display:flex;justify-content:flex-end}
 .dr{background:var(--bg);width:min(560px,100%);height:100%;overflow:auto;padding:0 0 calc(28px + env(safe-area-inset-bottom,0px))}
@@ -354,72 +393,36 @@ footer{border-top:1px solid var(--line);padding:48px 0 96px}
     </div>
   </section>
 
-  <section class="sec" id="busco" aria-label="Buscar una cámara parecida">
+  <section class="sec duo" aria-label="Te ayudamos a escoger">
     <div class="in">
-      <span class="cap mut eb">¿No está la que quieres?</span><h2>Encuentra una parecida</h2>
-      <p class="lead" style="margin-bottom:22px">Escribe la cámara que buscas y te mostramos cuáles de las que tenemos hoy se le parecen más.</p>
-      <form class="track" id="par" novalidate><input id="par-q" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search" maxlength="60" placeholder="Ej. Canon G7 X" aria-label="Qué cámara buscas"><button class="btn" type="submit">Ver parecidas</button></form>
-      <div class="chips parc" id="par-sug" role="group" aria-label="Modelos sugeridos"></div>
-      <p class="mut parl">¿No sabes el modelo? Escoge cómo es:</p>
-      <div class="chips parc" id="par-tipos" role="group" aria-label="Cómo es la cámara que buscas"></div>
-      <div class="quiz" id="par-res" aria-live="polite"></div>
-    </div>
-  </section>
-
-  <section class="sec" id="test">
-    <div class="in">
-      <span class="cap mut eb">Test de 30 segundos</span><h2>¿Cuál es para mí?</h2><p class="lead">Cinco preguntas rápidas y te mostramos todas las cámaras que tenemos hoy que van contigo.</p>
-      <div class="quiz" id="quiz"></div>
-    </div>
-  </section>
-
-  <section class="sec" id="comprar">
-    <div class="in">
-      <span class="cap mut eb">Fácil y acompañado</span><h2>Cómo comprar</h2>
-      <p class="lead">Compra desde la página, con una persona real del otro lado si la necesitas.</p>
-      <div class="cols">
-        <div><span class="n cap mut">Paso 1</span><h3>Llena tu carrito</h3><p>Mira las características y toca “Agregar al carrito”. Puedes llevar varias cosas.</p></div>
-        <div><span class="n cap mut">Paso 2</span><h3>Escoge cómo pagar</h3><p>Por transferencia, tarjeta o plan separe. Te confirmamos por WhatsApp que sigue disponible y resolvemos tus dudas.</p></div>
-        <div><span class="n cap mut">Paso 3</span><h3>Pon tus datos y la enviamos</h3><p>Después de pagar, llenas un formulario corto y la despachamos a tu ciudad. Te mandamos el número de guía para que la rastrees.</p></div>
+      <div class="pan" id="busco">
+        <h2>Encuentra una parecida</h2>
+        <p class="lead">¿No está la que quieres? Escríbela y te mostramos las que más se le parecen.</p>
+        <form class="track" id="par" novalidate><input id="par-q" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search" maxlength="60" placeholder="Ej. Canon G7 X" aria-label="Qué cámara buscas"><button class="btn" type="submit">Buscar</button></form>
+        <div class="chips parc" id="par-sug" role="group" aria-label="Modelos sugeridos"></div>
+        <p class="mut parl">¿No sabes el modelo? Escoge cómo es:</p>
+        <div class="chips parc" id="par-tipos" role="group" aria-label="Cómo es la cámara que buscas"></div>
+        <div class="quiz" id="par-res" aria-live="polite"></div>
+      </div>
+      <div class="pan" id="test">
+        <h2>¿Cuál es para mí?</h2>
+        <p class="lead">Cinco preguntas, 30 segundos, y te mostramos las que van contigo.</p>
+        <div class="quiz" id="quiz"></div>
       </div>
     </div>
   </section>
 
-  <section class="sec" id="pagos">
+  <section class="sec ayu" id="ayuda">
     <div class="in">
-      <span class="cap mut eb">Pagos y envíos</span><h2>Formas de pago</h2>
-      <p class="lead">Primero te confirmamos que tu cámara está disponible y luego te enviamos los datos o el link para pagar.</p>
-      <div class="cols">
-        <div><h3>Transferencia bancaria</h3><p>Desde cualquier banco por Bre-B con nuestra llave, o directo a nuestra cuenta Bancolombia. Te pasamos los datos por chat y nos envías el comprobante.</p></div>
-        <div><h3>Tarjeta de crédito</h3><p>Te enviamos un link de pago seguro de Bold o Wompi.</p></div>
-        <div><h3>Plan separe</h3><p>Separas tu cámara con el 50% por transferencia y pagas el resto en máximo una semana. La enviamos cuando completes el pago. Si decides no continuar, el abono no es reembolsable.</p></div>
-        <div><h3>Envíos</h3><p>A toda Colombia por Coordinadora, con la cámara asegurada. El envío lo paga quien compra. No manejamos contraentrega.</p></div>
-        <div><h3>Tiempos de despacho</h3><p>Despachamos al día siguiente de tu compra, y si alcanzamos, el mismo día. Los sábados recibimos pedidos hasta las 12 m. Los pedidos del fin de semana salen el lunes, o el martes si el lunes es festivo.</p></div>
+      <div class="ayt"><h2>Antes de comprar</h2><p class="lead">¿Tienes otra duda? Escríbenos.</p><div class="cta" id="cta"></div></div>
+      <div class="acs">
+        <details id="comprar" name="ayuda" open><summary>Cómo comprar</summary><ol><li><b>Llena tu carrito.</b> Mira las características y toca “Agregar”. Puedes llevar varias cosas.</li><li><b>Escoge cómo pagar.</b> Te confirmamos que sigue disponible y resolvemos tus dudas.</li><li><b>Pon tus datos y la enviamos.</b> Te mandamos el número de guía para que la rastrees.</li></ol></details>
+        <details id="pagos" name="ayuda"><summary>Formas de pago</summary><p>Primero te confirmamos que tu cámara está disponible y luego te enviamos los datos o el link para pagar.</p><p><b>Transferencia:</b> desde cualquier banco por Bre-B con nuestra llave, o directo a nuestra cuenta Bancolombia. Nos envías el comprobante por chat.</p><p><b>Tarjeta de crédito:</b> te enviamos un link de pago seguro de Bold o Wompi.</p></details>
+        <details id="separa" name="ayuda"><summary>Plan separe</summary><p>Separas tu cámara con el 50% por transferencia y pagas el resto en máximo una semana. La enviamos cuando completes el pago. Si decides no continuar, el abono no es reembolsable.</p></details>
+        <details id="envio" name="ayuda"><summary>Envíos y tiempos</summary><p>A toda Colombia por Coordinadora, con la cámara asegurada. El envío lo paga quien compra. No manejamos contraentrega.</p><p>Despachamos al día siguiente de tu compra, y si alcanzamos, el mismo día. Los sábados recibimos pedidos hasta las 12 m. Los pedidos del fin de semana salen el lunes, o el martes si el lunes es festivo.</p></details>
+        <details id="rastrea" name="ayuda"><summary>Rastrea tu envío</summary><p>Cuando despachamos tu cámara te mandamos el número de guía por WhatsApp o Instagram. Escríbelo aquí y te mostramos por dónde va.</p><form class="track" id="track" novalidate><input id="guia" inputmode="numeric" autocomplete="off" placeholder="Número de guía" aria-label="Número de guía"><a class="btn" id="track-go" href="https://coordinadora.com/rastreo/rastreo-de-guia/" target="_blank" rel="noopener">Rastrear</a></form></details>
+        <details id="vende" name="ayuda"><summary>Vende o cambia tu cámara</summary><p>¿Tienes una cámara que ya no usas? Te la compramos o la recibimos como parte de pago de otra. Cuéntanos cómo es y te escribimos con una oferta.</p><a class="btn" href="vende/">Vende tu cámara</a></details>
       </div>
-    </div>
-  </section>
-
-  <section class="sec" id="rastrea">
-    <div class="in">
-      <span class="cap mut eb">Tu pedido</span><h2>Rastrea tu envío</h2>
-      <p class="lead">Cuando despachamos tu cámara te mandamos el número de guía por WhatsApp o Instagram. Escríbelo aquí y te mostramos por dónde va.</p>
-      <form class="track" id="track" novalidate><input id="guia" inputmode="numeric" autocomplete="off" placeholder="Número de guía" aria-label="Número de guía"><a class="btn" id="track-go" href="https://coordinadora.com/rastreo/rastreo-de-guia/" target="_blank" rel="noopener">Rastrear</a></form>
-      <div class="tsteps"><span><b>1</b>Escribe tu número de guía</span><span><b>2</b>Toca Rastrear</span><span><b>3</b>Mira por dónde va tu cámara</span></div>
-    </div>
-  </section>
-
-  <section class="sec" id="vende">
-    <div class="in">
-      <span class="cap mut eb">Vende o cambia</span><h2>¿Tienes una cámara que ya no usas?</h2>
-      <p class="lead">Te la compramos o la recibimos como parte de pago de otra cámara de la tienda. Cuéntanos cómo es y te escribimos con una oferta.</p>
-      <div class="cta" style="justify-content:center;margin-top:22px"><a class="btn" href="vende/">Vende tu cámara</a></div>
-    </div>
-  </section>
-
-  <section class="sec">
-    <div class="in" style="display:grid;gap:22px;justify-items:center">
-      <h2>¿Tienes dudas? Escríbenos</h2>
-      <div class="cta" id="cta" style="justify-content:center"></div>
     </div>
   </section>
 </main>
@@ -429,7 +432,7 @@ footer{border-top:1px solid var(--line);padding:48px 0 96px}
     <div class="fcols">
       <div><h4 class="cap">Retro Zone</h4><span>Cámaras digitales retro, revisadas y listas para usar.</span></div>
       <div><h4 class="cap">Tienda</h4><a href="#camaras" data-cat="todos">Todo lo disponible</a><a href="#camaras" data-cat="camaras">Cámaras</a><a href="#camaras" data-cat="accesorios" class="accl" hidden>Accesorios</a><a href="#camaras" data-cat="videojuegos" class="gml" hidden>Videojuegos</a><a href="#test">¿Cuál es para mí?</a><a href="#busco">Busca una parecida</a></div>
-      <div><h4 class="cap">Ayuda</h4><a href="#comprar">Cómo comprar</a><a href="#pagos">Pagos y envíos</a><a href="#rastrea">Rastrea tu envío</a><a href="vende/">Vende tu cámara</a></div>
+      <div><h4 class="cap">Ayuda</h4><a href="#comprar">Cómo comprar</a><a href="#pagos">Formas de pago</a><a href="#envio">Envíos y tiempos</a><a href="#rastrea">Rastrea tu envío</a><a href="vende/">Vende tu cámara</a></div>
       <div><h4 class="cap">Contacto</h4><a id="f-wa" href="#" target="_blank" rel="noopener">WhatsApp 300 250 7850</a><a id="f-ig" href="#" target="_blank" rel="noopener">Instagram @retrozonestore_</a></div>
     </div>
     <div class="copy"><span>© 2026 Retro Zone Store</span><span id="upd"></span></div>
@@ -642,6 +645,10 @@ function renderGrid(){
   const nf = nFil(); $("#fbtn").textContent = nf ? "Filtrar (" + nf + ")" : "Filtrar";
   $("#flt").innerHTML = D.all.some(c => off(c)) ? '<button data-f="desc" aria-pressed="' + F.desc + '">En descuento</button>' : "";
 }
+// Los enlaces del menú abren la pregunta de ayuda que corresponde.
+function abreAyuda(id){ const d = id && document.getElementById(id); if (d && d.tagName === "DETAILS"){ document.querySelectorAll(".acs details").forEach(x => { x.open = x === d; }); return d; } }
+document.addEventListener("click", e => { const a = e.target.closest('a[href^="#"]'); if (a) abreAyuda(a.getAttribute("href").slice(1)); });
+abreAyuda(location.hash.slice(1)); addEventListener("hashchange", () => { const d = abreAyuda(location.hash.slice(1)); if (d) d.scrollIntoView(); });
 // Alto real del menú fijo, para que no tape la barra de filtrar.
 function altoMenu(){ const h = document.querySelector("header"), e = document.documentElement; if (!h) return; e.style.setProperty("--menu", h.offsetHeight + "px"); e.style.setProperty("--pad", (parseFloat(getComputedStyle(e).scrollPaddingTop) || 0) + "px"); }
 altoMenu(); addEventListener("resize", altoMenu); addEventListener("load", altoMenu); if (document.fonts) document.fonts.ready.then(altoMenu);
