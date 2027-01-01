@@ -425,7 +425,8 @@ function imgBox(c, i, withSpec){
 // La foto guardada no cambia. Las fotos con otro fondo se quedan como están.
 function empareja(im){
   const box = im.parentElement;
-  if (!box || im !== box.querySelector("img") || !im.naturalWidth || !im.closest(".pcw")) return;
+  const gal = im.closest(".gal");
+  if (!box || !im.naturalWidth || !(gal || (im.closest(".pcw") && im === box.querySelector("img")))) return;
   try{
     // Se mide lo mismo que se ve: recorte 4:5 desde el centro.
     const A = 120, H = 150, c = document.createElement("canvas"), g = c.getContext("2d", {willReadFrequently:true}), k = Math.max(A / im.naturalWidth, H / im.naturalHeight);
@@ -436,6 +437,8 @@ function empareja(im){
     const fila = new Array(H).fill(0), col = new Array(A).fill(0);
     for (let y = 0; y < H; y++) for (let x = 0; x < A; x++) if (lleno(x, y)){ fila[y]++; col[x]++; if (!x || !y || x === A - 1 || y === H - 1) borde++; }
     if (borde > 8) return;
+    // En la ficha: llena el cuadro, para que no se note el borde de la foto.
+    if (gal){ im.style.objectFit = "cover"; im.style.transform = "scale(1.02)"; return; }
     // Menos de 2 puntos en una línea es mugre de la foto, no la cámara.
     fila.forEach((n, y) => { if (n > 1){ y0 = Math.min(y0, y); y1 = y; } }); col.forEach((n, x) => { if (n > 1){ x0 = Math.min(x0, x); x1 = x; } });
     const w = (x1 - x0 + 1) / A, h = (y1 - y0 + 1) / H; if (!(w > .1 && h > .05)) return;
