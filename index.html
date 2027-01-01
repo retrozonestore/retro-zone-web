@@ -112,10 +112,36 @@ body .flt button{text-transform:uppercase;letter-spacing:.08em;font-size:12px;fo
 .pcw .meta .pr{font-weight:600}
 .pcw .cmpb{justify-self:start;padding-inline:0}
 .pcw .addb:last-child{margin-bottom:44px}
-.gm{margin:0 0 10px;height:28px;border-bottom:1px solid var(--line);font:600 13px/20px "Inter Tight",system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
-.gm:not(:empty){border-color:var(--ink)}
+/* Cada marca es un bloque tan ancho como sus cámaras; acomoda() junta los que llenan una fila. --s: columnas que ocupa. */
+#grid{--col:2}
+@media(min-width:600px){#grid{--col:3}}
+@media(min-width:860px){#grid{--col:4}}
+@media(min-width:1180px){#grid{--col:6}}
+#grid:not(.pm){grid-template-columns:repeat(var(--col),minmax(0,1fr))}
+#grid.pm{display:grid;grid-template-columns:repeat(var(--col),minmax(0,1fr));align-items:start;gap:30px 18px}
+.mg{--s:var(--col);grid-column:span var(--s);min-width:0}
+.n1{--s:1}
+@media(min-width:600px){.n2{--s:2}}
+@media(min-width:860px){.n3{--s:3}}
+@media(min-width:1180px){.n4{--s:4}.n5{--s:5}}
+.fila{display:grid;grid-template-columns:repeat(var(--s),minmax(0,1fr));gap:20px 18px}
+.gm{margin:0 0 10px;padding-bottom:6px;border-bottom:1.5px solid var(--ink);font:600 13px/20px "Inter Tight",system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase}
 .gm small{font-size:11px;font-weight:500;color:var(--muted);letter-spacing:0;margin-left:3px}
 .pm .meta .cap{display:none}
+#grid .img{aspect-ratio:1/1}
+#grid .meta{padding-top:9px;gap:1px}
+#grid .meta .nm{font-size:14px;min-height:0;-webkit-line-clamp:1}
+#grid .addb{margin-top:8px;min-height:44px}
+#grid .cmpb{margin-block:0}
+#grid .addb:last-child{margin-bottom:0}
+/* Celular: cada marca es una sola fila que se desliza con el dedo. */
+@media(max-width:599px){
+  .fila{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:44%;gap:8px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scrollbar-width:none}
+  #grid.pm{gap:28px 8px}.n1 .fila{grid-auto-columns:calc(88% + 3.5px)}
+  .fila::-webkit-scrollbar{display:none}.fila .pcw{scroll-snap-align:start}
+  #grid .meta .nm{-webkit-line-clamp:2;min-height:2.6em}
+  #grid .addb{letter-spacing:.03em;padding:0 4px;font-size:11.5px}
+}
 /* El blanco de la foto toma el gris del fondo; la foto guardada no cambia. */
 .img{background:var(--foto);isolation:isolate}
 .img img{mix-blend-mode:multiply}
@@ -434,8 +460,8 @@ function empareja(im){
   const gal = im.closest(".gal");
   if (!box || !im.naturalWidth || !(gal || (im.closest(".pcw") && im === box.querySelector("img")))) return;
   try{
-    // Se mide lo mismo que se ve: recorte 4:5 desde el centro.
-    const A = 120, H = 150, c = document.createElement("canvas"), g = c.getContext("2d", {willReadFrequently:true}), k = Math.max(A / im.naturalWidth, H / im.naturalHeight);
+    // Se mide lo mismo que se ve: recorte desde el centro, con la forma del cuadro.
+    const A = 120, H = Math.round(A * (box.clientHeight / box.clientWidth || 1.25)), c = document.createElement("canvas"), g = c.getContext("2d", {willReadFrequently:true}), k = Math.max(A / im.naturalWidth, H / im.naturalHeight);
     c.width = A; c.height = H; g.fillStyle = "#fff"; g.fillRect(0, 0, A, H);
     g.drawImage(im, (A - im.naturalWidth * k) / 2, (H - im.naturalHeight * k) / 2, im.naturalWidth * k, im.naturalHeight * k);
     const d = g.getImageData(0, 0, A, H).data, lleno = (x, y) => { const i = (y * A + x) * 4; return Math.min(d[i], d[i + 1], d[i + 2]) < 236; };
@@ -448,10 +474,10 @@ function empareja(im){
     // Menos de 2 puntos en una línea es mugre de la foto, no la cámara.
     fila.forEach((n, y) => { if (n > 1){ y0 = Math.min(y0, y); y1 = y; } }); col.forEach((n, x) => { if (n > 1){ x0 = Math.min(x0, x); x1 = x; } });
     const w = (x1 - x0 + 1) / A, h = (y1 - y0 + 1) / H; if (!(w > .1 && h > .05)) return;
-    const z = Math.min(2.2, Math.max(.5, Math.min(.8 / w, .62 / h)));
+    const z = Math.min(2.2, Math.max(.5, Math.min(.8 / w, .66 / h)));
     const dx = (.5 - (x0 + x1 + 1) / 2 / A) * z * 100, dy = (.5 - (y0 + y1 + 1) / 2 / H) * z * 100;
     im.style.transform = "translate(" + dx.toFixed(2) + "%," + dy.toFixed(2) + "%) scale(" + z.toFixed(3) + ")";
-    box.classList.add("par");
+    im.style.clipPath = "inset(1.5%)"; box.classList.add("par");
   }catch(e){}
 }
 document.addEventListener("load", e => { if (e.target.tagName === "IMG") empareja(e.target); }, true);
@@ -559,15 +585,14 @@ function renderGrid(){
   if (sort === "asc") list = list.slice().sort((a, b) => a.precio - b.precio);
   if (sort === "desc") list = list.slice().sort((a, b) => b.precio - a.precio);
   const RK = {camaras:0, videojuegos:1, accesorios:2}, grp = c => catOf(c) === "camaras" ? (c.marca || "Otras marcas") : catOf(c) === "videojuegos" ? "Videojuegos y consolas" : "Accesorios";
-  if (sort === "marca") list = list.slice().sort((a, b) => (RK[catOf(a)] - RK[catOf(b)]) || grp(a).localeCompare(grp(b), "es") || String(a.modelo).localeCompare(String(b.modelo), "es", {numeric:true}));
-  // Por marca: nombre pequeño encima de la primera de cada una, sin dejar huecos entre marcas.
-  const porMarca = sort === "marca" && brand === "Todas" && new Set(list.map(grp)).size > 1;
+  if (sort === "marca") list = list.slice().sort((a, b) => (RK[catOf(a)] - RK[catOf(b)]) || (esFuji(grp(a)) - esFuji(grp(b))) || grp(a).localeCompare(grp(b), "es") || String(a.modelo).localeCompare(String(b.modelo), "es", {numeric:true}));
+  // Por marca: cada una en su propia fila, con el nombre pequeño encima.
+  const porMarca = sort === "marca" && brand === "Todas" && new Set(list.map(grp)).size > 1, carta = c => card(c, catOf(c) !== "camaras");
   $("#grid").classList.toggle("pm", porMarca);
-  $("#grid").innerHTML = list.length ? list.map((c, i) => {
-    const h = card(c, catOf(c) !== "camaras"); if (!porMarca) return h;
-    const sigue = i && grp(list[i - 1]) === grp(c), t = sigue ? '<div class="gm"></div>' : '<h3 class="gm">' + esc(grp(c)) + " <small>" + list.filter(x => grp(x) === grp(c)).length + "</small></h3>";
-    return h.replace('<div class="pcw">', () => '<div class="pcw">' + t);
-  }).join("") : '<p class="empty">Por ahora no hay productos aquí. Escríbenos y te avisamos cuando lleguen nuevos.</p>';
+  $("#grid").innerHTML = !list.length ? '<p class="empty">Por ahora no hay productos aquí. Escríbenos y te avisamos cuando lleguen nuevos.</p>'
+    : !porMarca ? list.map(carta).join("")
+    : [...new Set(list.map(grp))].map(g => { const l = list.filter(c => grp(c) === g); return '<section class="mg n' + Math.min(l.length, 6) + '" data-n="' + l.length + '" data-g="' + esc(g) + '"><h3 class="gm">' + esc(g) + " <small>" + l.length + '</small></h3><div class="fila">' + l.map(carta).join("") + "</div></section>"; }).join("");
+  acomoda(true);
   const inCat = D.all.filter(c => cat === "todos" || catOf(c) === cat);
   const brands = cat === "camaras" ? ["Todas"].concat([...new Set(inCat.map(c => c.marca).filter(Boolean))].sort()) : [];
   $("#ttl").textContent = list.length + (list.length === 1 ? " producto" : " productos");
@@ -577,6 +602,24 @@ function renderGrid(){
     (inCat.some(c => off(c)) ? '<button data-f="desc" aria-pressed="' + F.desc + '">En descuento</button>' : "") +
     (brands.length > 2 ? brands.map(b => '<button data-brand="' + esc(b) + '" aria-pressed="' + (b === brand) + '">' + esc(b) + "</button>").join("") : "");
 }
+// La Fujifilm va de última entre las marcas (decidido por la dueña).
+const esFuji = g => /^fuji/i.test(g) ? 1 : 0;
+// En pantallas anchas junta las marcas que llenan una fila completa, y deja de última la fila de la Fujifilm. En celular queda el orden normal.
+let colAntes = 0;
+function acomoda(ya){
+  const g = $("#grid"), col = +getComputedStyle(g).getPropertyValue("--col") || 2;
+  if (!ya && col === colAntes) return; colAntes = col;
+  if (!g.classList.contains("pm")) return;
+  const b = [...g.querySelectorAll(".mg")].map((e, i) => ({e, i: ya ? (e.dataset.i = i) : +e.dataset.i, w: Math.min(+e.dataset.n, col), f: esFuji(e.dataset.g)})).sort((x, y) => x.i - y.i);
+  if (col < 3) return g.append(...b.map(x => x.e));
+  const filas = [];
+  b.slice().sort((x, y) => y.w - x.w || x.i - y.i).forEach(x => { let f = filas.find(q => q.libre >= x.w); if (!f) filas.push(f = {libre: col, l: []}); f.libre -= x.w; f.l.push(x); });
+  const fu = l => l.some(x => x.f) ? 1 : 0, min = l => Math.min(...l.map(x => x.i));
+  filas.forEach(f => f.l.sort((x, y) => x.f - y.f || x.i - y.i));
+  filas.sort((x, y) => fu(x.l) - fu(y.l) || min(x.l) - min(y.l));
+  g.append(...filas.flatMap(f => f.l.map(x => x.e)));
+}
+addEventListener("resize", () => acomoda());
 // Fila de la portada: cinco cámaras de fondo blanco, alternando marcas.
 async function renderStrip(){
   const por = {}, orden = [], n = 5, listas = [];
