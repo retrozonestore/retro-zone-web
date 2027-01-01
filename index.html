@@ -102,7 +102,15 @@ body .flt button{text-transform:uppercase;letter-spacing:.08em;font-size:12px;fo
 .meta{padding-top:14px;display:grid;gap:3px;justify-items:center;text-align:center}
 .meta .nm{font-size:15px;font-weight:500;line-height:1.3}
 .meta .pr{font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}
-.pcw{position:relative;display:grid;align-content:start}
+/* Recuadro de cada producto: marco negro y todos iguales (nombre de dos líneas y espacio para "Comparar" siempre). */
+.pcw{position:relative;display:grid;align-content:start;border:1.5px solid light-dark(#000,#EEE9F7);overflow:hidden}
+.pcw .pc:focus-visible{outline-offset:-5px}
+.pcw .meta{padding-inline:8px}
+.pcw .meta .nm{min-height:2.6em;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.pcw .meta .cap{min-height:1.55em}
+.pcw .addb{margin-inline:10px;width:auto}
+.pcw .cmpb{margin-block:6px 8px}
+.pcw .addb:last-child{margin-bottom:50px}
 .img .tg.off{left:auto;right:12px;background:var(--ink);color:var(--bg)}
 .meta .pr s,.ctab s{color:var(--muted);font-weight:400;margin-right:2px}
 .cmpb{justify-self:center;margin-top:8px;padding:6px 10px;min-height:36px;color:var(--muted);font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:500}
