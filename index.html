@@ -68,12 +68,14 @@ body .flt button{text-transform:uppercase;letter-spacing:.08em;font-size:12px;fo
 .track .btn{flex:0 0 auto}
 .tsteps{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 26px;margin:22px auto 0;color:var(--muted);font-size:14px;max-width:720px}
 .tsteps b{color:var(--ink);font-weight:600;margin-right:6px}
-.strip{display:flex;justify-content:center;gap:clamp(10px,2vw,22px);margin-top:clamp(18px,3vw,34px);width:100%;max-width:900px}
-.strip span{position:relative;flex:0 1 160px;aspect-ratio:1/1;max-width:100%;background:var(--paper);display:grid;place-items:center;overflow:hidden}
-.strip span:nth-child(2){flex-basis:200px;transform:translateY(-14px)}
-.strip span img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.strip svg{width:52%;color:var(--ink);opacity:.75}
-@media(max-width:1000px){.strip span:nth-child(n+4){display:none}}
+.strip{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(8px,1vw,12px);margin-top:clamp(18px,3vw,34px);width:100%;max-width:1040px}
+.strip span{position:relative;aspect-ratio:1/1;background:var(--foto);overflow:hidden;isolation:isolate}
+.strip img{display:block;width:100%;height:100%;mix-blend-mode:multiply}
+@media(max-width:700px){.strip{grid-template-columns:repeat(3,minmax(0,1fr))}.strip span:nth-child(n+4){display:none}}
+@media(max-width:600px){
+  .hero .hcta{display:grid;width:100%;max-width:340px;margin-inline:auto}.hero .hcta .btn{width:100%;padding-inline:10px}
+  .perks{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;width:100%;text-align:center}.perks li{padding:0}.perks li+li::before{content:none}
+}
 .aviso{margin:0;max-width:46ch;border:1px solid var(--ink);padding:12px 16px;font-size:15px}
 .ul{border-bottom:1px solid currentColor;padding-bottom:2px}
 
@@ -564,39 +566,38 @@ function renderGrid(){
     (inCat.some(c => off(c)) ? '<button data-f="desc" aria-pressed="' + F.desc + '">En descuento</button>' : "") +
     (brands.length > 2 ? brands.map(b => '<button data-brand="' + esc(b) + '" aria-pressed="' + (b === brand) + '">' + esc(b) + "</button>").join("") : "");
 }
-function renderStrip(){
-  const n = Math.min(5, Math.max(3, D.camaras.length));
-  $("#strip").innerHTML = D.camaras.slice(0, n).map(c => "<span>" + ((c.fotos || [])[0] ? '<img data-trim="' + esc(c.fotos[0]) + '" alt="">' : CAM) + "</span>").join("");
-  document.querySelectorAll("#strip img[data-trim]").forEach(trimInto);
+// Fila de la portada: cinco cámaras de fondo blanco, alternando marcas.
+async function renderStrip(){
+  const por = {}, orden = [], n = 5, listas = [];
+  D.camaras.filter(c => (c.fotos || [])[0]).forEach(c => (por[c.marca || ""] = por[c.marca || ""] || []).push(c));
+  for (let i = 0, hay = true; hay; i++){ hay = false; Object.keys(por).forEach(m => { if (por[m][i]){ orden.push(por[m][i]); hay = true; } }); }
+  $("#strip").innerHTML = "<span></span>".repeat(Math.min(n, orden.length));
+  for (let i = 0; i < orden.length && listas.length < n; i += n)
+    (await Promise.all(orden.slice(i, i + n).map(c => derecha(c.fotos[0])))).forEach(u => { if (u && listas.length < n) listas.push(u); });
+  $("#strip").innerHTML = listas.map(u => '<span><img src="' + u + '" alt=""></span>').join("");
 }
-/* Recorta alrededor de la cámara (fondo liso) para la tira del inicio */
-function trimInto(el){
-  const src = el.getAttribute("data-trim"), im = new Image();
-  im.onload = () => {
-    try{
-      const k = Math.min(1, 480 / Math.max(im.naturalWidth, im.naturalHeight)), w = Math.max(1, Math.round(im.naturalWidth * k)), h = Math.max(1, Math.round(im.naturalHeight * k));
-      const cv = document.createElement("canvas"); cv.width = w; cv.height = h;
-      const x = cv.getContext("2d", {willReadFrequently:true}); x.drawImage(im, 0, 0, w, h);
-      const px = x.getImageData(0, 0, w, h).data, at = (i, j) => (j * w + i) * 4;
-      const cs = [at(0, 0), at(w - 1, 0), at(0, h - 1), at(w - 1, h - 1)];
-      const bg = [0, 1, 2, 3].map(ch => cs.reduce((s, o) => s + px[o + ch], 0) / 4);
-      let x0 = w, y0 = h, x1 = -1, y1 = -1;
-      for (let j = 0; j < h; j += 2) for (let i = 0; i < w; i += 2){
-        const o = at(i, j);
-        const diff = bg[3] < 20 ? px[o + 3] : Math.abs(px[o] - bg[0]) + Math.abs(px[o + 1] - bg[1]) + Math.abs(px[o + 2] - bg[2]);
-        if (diff > 48){ if (i < x0) x0 = i; if (i > x1) x1 = i; if (j < y0) y0 = j; if (j > y1) y1 = j; }
-      }
-      if (x1 < 0 || (x1 - x0) * (y1 - y0) > w * h * 0.8){ el.src = src; return; }
-      const side = Math.max(x1 - x0, y1 - y0) * 1.4, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
-      const out = document.createElement("canvas"); out.width = out.height = 480;
-      const o2 = out.getContext("2d");
-      o2.fillStyle = bg[3] < 20 ? "#ffffff" : "rgb(" + bg.slice(0, 3).map(Math.round).join(",") + ")"; o2.fillRect(0, 0, 480, 480);
-      const s = 480 / side; o2.drawImage(cv, (side / 2 - cx) * s, (side / 2 - cy) * s, w * s, h * s);
-      el.src = out.toDataURL("image/jpeg", .9);
-    }catch(err){ el.src = src; }
-  };
-  im.onerror = () => { if (im.dataset.fb) return el.remove(); im.dataset.fb = "1"; fotoFB(src).then(v => { if (v) im.src = v; else el.remove(); }); };
-  im.src = src;
+// Deja la cámara derecha, centrada y del mismo ancho que las demás. Devuelve "" si la foto no tiene fondo blanco.
+async function derecha(src){
+  const abre = u => new Promise(si => { const im = new Image(); im.onload = () => si(im); im.onerror = () => si(null); im.src = u; });
+  try{
+    const im = await abre(src) || await abre(await fotoFB(src) || "data:,"); if (!im) return "";
+    // El borde de la foto trae a veces una rayita: no se usa.
+    const mx = im.naturalWidth * .02, my = im.naturalHeight * .02, fw = im.naturalWidth - 2 * mx, fh = im.naturalHeight - 2 * my, k = 240 / Math.max(fw, fh), w = Math.round(fw * k), h = Math.round(fh * k);
+    const cv = document.createElement("canvas"); cv.width = w; cv.height = h;
+    const x = cv.getContext("2d", {willReadFrequently:true}); x.fillStyle = "#fff"; x.fillRect(0, 0, w, h); x.drawImage(im, mx, my, fw, fh, 0, 0, w, h);
+    const px = x.getImageData(0, 0, w, h).data, P = []; let borde = 0;
+    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++){ const o = (j * w + i) * 4; if (Math.min(px[o], px[o + 1], px[o + 2]) < 225){ P.push([i, j]); if (!i || !j || i === w - 1 || j === h - 1) borde++; } }
+    if (borde > 12 || P.length < 400) return "";
+    // Inclinación: el giro con el que la cámara cabe en el cuadro más pequeño.
+    const caja = g => { const c = Math.cos(g), s = Math.sin(g), u = [], v = []; P.forEach(([i, j], q) => { if (q % 3) return; u.push(i * c - j * s); v.push(i * s + j * c); });
+      u.sort((a, b) => a - b); v.sort((a, b) => a - b); const e = l => [l[Math.floor(l.length * .002)], l[Math.ceil(l.length * .998) - 1]]; return [...e(u), ...e(v)]; };
+    let giro = 0, b = caja(0), area = (b[1] - b[0]) * (b[3] - b[2]) * .96;
+    for (let d = -30; d <= 30; d++){ const t = caja(d * Math.PI / 180), ar = (t[1] - t[0]) * (t[3] - t[2]); if (ar < area){ area = ar; giro = d * Math.PI / 180; b = t; } }
+    const T = 480, z = Math.min(T * .8 / (b[1] - b[0]), T * .66 / (b[3] - b[2])), out = document.createElement("canvas"); out.width = out.height = T;
+    const o = out.getContext("2d"); o.fillStyle = "#fff"; o.fillRect(0, 0, T, T); o.imageSmoothingQuality = "high";
+    o.translate(T / 2 - (b[0] + b[1]) / 2 * z, T / 2 - (b[2] + b[3]) / 2 * z); o.scale(z, z); o.rotate(giro); o.drawImage(im, mx, my, fw, fh, 0, 0, w, h);
+    return out.toDataURL("image/jpeg", .92);
+  }catch(e){ return ""; }
 }
 function renderAcc(){
   const has = D.acc.length > 0;
