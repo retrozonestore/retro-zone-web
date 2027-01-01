@@ -207,6 +207,7 @@ footer{border-top:1px solid var(--line);padding:48px 0 96px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .bhead{grid-column:1/-1;margin:14px 0 -20px;padding-bottom:8px;border-bottom:1px solid var(--line);font:600 20px/1.2 Oswald,"Inter Tight",sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--ink)}
 .bhead:first-child{margin-top:0}
+.otros{margin:6px 0 0;text-align:center;font-size:14px}
 /* Carrito */
 .side-r.rt{display:flex;align-items:center;gap:22px;padding:0}
 .side-r.rt:hover{text-decoration:none}
@@ -598,8 +599,8 @@ function openDrawer(id){
   $("#drawer").innerHTML = '<div class="ov mid" data-close><aside class="dr prod" role="dialog" aria-modal="true" aria-labelledby="d-t">' +
     '<div class="top"><span class="cap">' + esc(c.marca || c.tipo || "") + '</span><button class="x" data-close aria-label="Cerrar">×</button></div><div class="pmedia">' + gal + "</div>" +
     '<div class="db"><div><span class="cap mut">' + esc(c.tipo || "") + '</span><h2 id="d-t">' + esc(c.modelo) + '</h2><div class="pr">' + (off(c) ? '<s class="mut" style="margin-right:8px">' + money(c.antes) + "</s>" : "") + money(c.precio) + (off(c) ? ' <span class="cap">-' + off(c) + "%</span>" : "") + "</div>" + (off(c) ? '<div class="mut" style="font-size:14px;margin-top:2px">Ahorras ' + money(c.antes - c.precio) + "</div>" : "") + "</div>" +
-    '<div style="display:grid;gap:8px"><button class="btn w" type="button" data-add="' + esc(c.id) + '" aria-pressed="' + enCar(c.id) + '">' + (enCar(c.id) ? "En tu carrito ✓" : "Agregar al carrito") + '</button><a class="btn o w" href="' + esc(waLink(c)) + '" target="_blank" rel="noopener">' + I_WA + "Preguntar por WhatsApp</a>" +
-    '<a class="btn o w" href="' + esc(igDM()) + '" target="_blank" rel="noopener" data-copy="' + esc(msgFor(c)) + '">' + I_IG + "Preguntar por Instagram</a></div>" +
+    '<div style="display:grid;gap:8px"><button class="btn w" type="button" data-add="' + esc(c.id) + '" aria-pressed="' + enCar(c.id) + '">' + (enCar(c.id) ? "En tu carrito ✓" : "Agregar al carrito") + '</button><button class="btn o w" type="button" data-chat="' + esc(nomC(c)) + '">Preguntar por ' + (isAcc(c) || isGame(c) ? "este producto" : "esta cámara") + "</button>" +
+    '<p class="mut otros">También puedes escribirnos por <a class="ul" href="' + esc(waLink(c)) + '" target="_blank" rel="noopener">WhatsApp</a> o <a class="ul" href="' + esc(igDM()) + '" target="_blank" rel="noopener" data-copy="' + esc(msgFor(c)) + '">Instagram</a></p></div>' +
     (isPago(c) ? '<p class="mut" style="margin:-8px 0 0;font-size:13px">Puedes pagarla en línea con Bold: tarjeta, PSE o Nequi. El envío se cobra aparte.</p>' : "") +
     ((c.caract || []).length ? '<div><span class="cap mut">Características</span><ul class="specs" style="margin-top:10px">' + c.caract.map(x => "<li>" + esc(x) + "</li>").join("") + "</ul></div>" : "") +
     ((c.incluye || []).length ? '<div><span class="cap mut">Incluye</span><p class="inc" style="margin-top:8px">' + esc(c.incluye.join(" · ")) + "</p></div>" : "") +
@@ -998,6 +999,7 @@ document.addEventListener("click", function(e){
   }
 });
 </script>
+<script src="chat.js" defer></script>
 <script data-goatcounter="https://retrozonestoree.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
