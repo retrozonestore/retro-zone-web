@@ -25,9 +25,9 @@
   .rzb svg{width:30px;height:30px}
   .rzb b{position:absolute;top:-3px;right:-3px;min-width:23px;height:23px;padding:0 6px;border-radius:12px;background:#B3263A;color:#fff;font-size:13px;line-height:23px;text-align:center}
   body:has(.cbar) .rzb{bottom:calc(88px + env(safe-area-inset-bottom,0px))}
-  .rzc{position:fixed;z-index:60;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));width:380px;height:min(560px,calc(100dvh - 32px));display:flex;flex-direction:column;background:var(--b);color:var(--i);border:1px solid var(--l);border-radius:20px;overflow:hidden;box-shadow:0 14px 50px rgba(0,0,0,.3)}
+  .rzc{position:fixed;z-index:60;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));width:380px;height:min(680px,calc(100dvh - 32px));display:flex;flex-direction:column;background:var(--b);color:var(--i);border:1px solid var(--l);border-radius:20px;overflow:hidden;box-shadow:0 14px 50px rgba(0,0,0,.3)}
   .rzc[hidden],.rzb[hidden],.rzc [hidden]{display:none!important}
-  @media(max-width:600px){.rzc{left:0;right:0;bottom:0;width:auto;height:min(560px,86dvh);border-radius:20px 20px 0 0;padding-bottom:env(safe-area-inset-bottom,0px)}}
+  @media(max-width:600px){.rzc{left:0;right:0;bottom:0;width:auto;height:min(680px,86dvh);border-radius:20px 20px 0 0;padding-bottom:env(safe-area-inset-bottom,0px)}}
   .rzc header{all:unset;display:flex;align-items:center;gap:12px;padding:14px 8px 14px 18px;background:#2A1155;color:#fff}
   .rzc header div{flex:1;min-width:0}
   .rzc header strong{display:block;font-weight:600}
@@ -158,12 +158,15 @@
     $(".dos").hidden = C.modo !== "datos"; E.txt.hidden = C.modo === "datos"; $(".fila").style.justifyContent = "flex-end";
     num.hidden = !C.sinVer; num.textContent = C.sinVer;
     b.setAttribute("aria-label", C.sinVer ? "Abrir chat, " + C.sinVer + " sin leer" : "Abrir chat");
-    ms.scrollTop = ms.scrollHeight;
+    // Con el asistente se lee desde la última pregunta; con una persona, desde lo más nuevo.
+    const yo = C.modo === "bot" && !escribe && [...ms.querySelectorAll("p.yo")].pop();
+    ms.scrollTop = yo ? ms.scrollTop + yo.getBoundingClientRect().top - ms.getBoundingClientRect().top - 12 : ms.scrollHeight;
   }
   // Muestra el producto dentro del chat, sin salir ni cambiar de página.
   function ver(x){
     if (escribe || C.modo === "datos") return;
     C.cam = window.rzBot.nombre(x).slice(0, 110);
+    C.log.push({yo:1, t:"Ver " + C.cam});
     dice(window.rzBot.ficha(x, C.st));
   }
   let antes = null;
