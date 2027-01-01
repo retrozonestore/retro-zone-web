@@ -130,6 +130,7 @@ footer{{text-align:center;padding:30px;border-top:1px solid var(--line);color:va
 </div>
 </main>
 <footer>Retro Zone Store · Medellín, Colombia · <a href="/">retrozonestoree.com</a></footer>
+<script src="/bot.js" defer></script>
 <script src="/chat.js" defer></script>
 </body>
 </html>
